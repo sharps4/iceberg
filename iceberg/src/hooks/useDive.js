@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { findEvenement } from '../data/evenements';
+import { findEvenement } from '../data/evenementsStore';
 
 /** Durée d'une demi-transition, en ms. Doit rester alignée sur App.css. */
 export const DIVE_MS = 760;

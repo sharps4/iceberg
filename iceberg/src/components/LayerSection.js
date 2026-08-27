@@ -1,5 +1,5 @@
 import React from 'react';
-import { entryFlags } from '../utils/media';
+import { assetUrl, entryFlags } from '../utils/media';
 
 export default function LayerSection({ layer, onSelect }) {
   return (
@@ -18,8 +18,15 @@ export default function LayerSection({ layer, onSelect }) {
 
       <div className="palier__inner">
         <div className="palier__head" data-reveal>
-          <figure className="hublot">
-            <img src={layer.image} alt={`Portrait ${layer.title}`} loading="lazy" />
+          <figure className={`hublot${layer.image ? '' : ' hublot--vide'}`}>
+            {layer.image ? (
+              <img src={assetUrl(layer.image)} alt={`Portrait ${layer.title}`} loading="lazy" />
+            ) : (
+              // Un palier sans image : on affiche son numéro plutôt qu'un trou.
+              <span className="hublot__numero" aria-hidden="true">
+                {String(layer.level).padStart(2, '0')}
+              </span>
+            )}
             <span className="hublot__ring" aria-hidden="true" />
             <span className="hublot__glare" aria-hidden="true" />
           </figure>

@@ -1,0 +1,126 @@
+/** Gabarits et validation des icebergs d'événement. */
+
+export function slug(texte) {
+  return (texte || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')  // accents
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 40);
+}
+
+export function nouvelleEntree() {
+  return { title: 'Nouvelle entrée', explanation: '' };
+}
+
+export function nouveauPalier(rang = 0) {
+  const profondeurs = [2000, 4000, 6000, 8000, 10000];
+  return {
+    id: `palier-${Date.now().toString(36)}-${rang}`,
+    level: Math.min(7, rang + 1),
+    depth: profondeurs[Math.min(rang, profondeurs.length - 1)],
+    title: 'Nouveau palier',
+    caption: '',
+    accent: '#4ce0b3',
+    from: '#062a45',
+    to: '#010509',
+    items: [nouvelleEntree()]
+  };
+}
+
+export function nouvelEvenement(existants = []) {
+  const base = 'nouvel-evenement';
+  const pris = new Set(existants.map((e) => e.id));
+  let id = base;
+  for (let n = 2; pris.has(id); n += 1) {
+    id = `${base}-${n}`;
+  }
+
+  return {
+    id,
+    title: 'Nouvel événement',
+    date: '',
+    caption: '',
+    accent: '#4ce0b3',
+    from: '#062a45',
+    to: '#010509',
+    layers: [nouveauPalier(0)]
+  };
+}
+
+export function nouveauMedia(type) {
+  return type === 'audio'
+    ? { type: 'audio', src: '', title: '' }
+    : { type: 'image', src: '', caption: '' };
+}
+
+export function nouveauLien() {
+  return { label: '', url: '' };
+}
+
+/**
+ * Fait se rejoindre les dégradés : le bas d'un palier devient le haut du
+ * suivant, sinon la descente saute d'une couleur à l'autre.
+ */
+export function chainerDegrades(evenement) {
+  const layers = evenement.layers.map((palier) => ({ ...palier }));
+  layers.forEach((palier, i) => {
+    if (i === 0) palier.from = evenement.from || palier.from;
+    if (i > 0) palier.from = layers[i - 1].to;
+  });
+  if (layers.length > 0) {
+    layers[layers.length - 1].to = evenement.to || layers[layers.length - 1].to;
+  }
+  return { ...evenement, layers };
+}
+
+/** Renvoie la liste des problèmes bloquants pour un événement. */
+export function problemes(evenement, tous) {
+  const liste = [];
+  const autres = tous.filter((e) => e !== evenement);
+
+  if (!evenement.id) liste.push("L'identifiant est vide.");
+  else if (!/^[a-z0-9-]+$/.test(evenement.id))
+    liste.push("L'identifiant ne peut contenir que des minuscules, des chiffres et des tirets.");
+  else if (autres.some((e) => e.id === evenement.id))
+    liste.push(`L'identifiant « ${evenement.id} » est déjà pris par un autre événement.`);
+
+  if (!evenement.title?.trim()) liste.push('Le titre est vide.');
+  if (!evenement.layers?.length) liste.push('Il faut au moins un palier.');
+
+  evenement.layers?.forEach((palier, i) => {
+    const rang = i + 1;
+    if (!palier.title?.trim()) liste.push(`Palier ${rang} : le titre est vide.`);
+    if (!palier.items?.length) liste.push(`Palier ${rang} : il faut au moins une entrée.`);
+    if (!Number.isFinite(palier.depth)) liste.push(`Palier ${rang} : la profondeur est invalide.`);
+    palier.items?.forEach((entree, j) => {
+      if (!entree.title?.trim()) liste.push(`Palier ${rang}, entrée ${j + 1} : le titre est vide.`);
+    });
+  });
+
+  const identifiants = (evenement.layers || []).map((p) => p.id);
+  if (new Set(identifiants).size !== identifiants.length)
+    liste.push('Deux paliers portent le même identifiant.');
+
+  return liste;
+}
+
+/** Avertissements non bloquants : on peut publier, mais ça se verra. */
+export function remarques(evenement) {
+  const liste = [];
+  const layers = evenement.layers || [];
+
+  layers.forEach((palier, i) => {
+    if (i > 0 && layers[i - 1].to !== palier.from) {
+      liste.push(
+        `Le dégradé saute entre le palier ${i} et le ${i + 1} — utilise « Chaîner les dégradés ».`
+      );
+    }
+    if (i > 0 && palier.depth <= layers[i - 1].depth) {
+      liste.push(`Le palier ${i + 1} n'est pas plus profond que le précédent.`);
+    }
+  });
+
+  return liste;
+}

@@ -2,7 +2,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import App from './App';
 import { layers } from './data/iceberg';
-import { evenements } from './data/evenements';
+import { evenementsParDefaut as evenements } from './data/evenements';
 
 beforeAll(() => {
   window.IntersectionObserver = class {

@@ -1,7 +1,7 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import './App.css';
 import { layers } from './data/iceberg';
-import { evenements, findEvenement } from './data/evenements';
+import { useEvenements, findEvenement } from './data/evenementsStore';
 import Hero from './components/Hero';
 import DepthGauge from './components/DepthGauge';
 import LayerSection from './components/LayerSection';
@@ -13,9 +13,13 @@ import Bubbles from './components/Bubbles';
 import useDescent from './hooks/useDescent';
 import useReveal from './hooks/useReveal';
 import useDive from './hooks/useDive';
+import useAdminRoute from './hooks/useAdminRoute';
+import AdminPanel from './admin/AdminPanel';
 
 export default function App() {
   const [entry, setEntry] = useState(null);
+  const admin = useAdminRoute();
+  const evenements = useEvenements();
   const { view, phase, target, stageClass, dive, back } = useDive();
 
   const evenement = view ? findEvenement(view) : null;
@@ -59,6 +63,9 @@ export default function App() {
   const goUp = useCallback(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
+
+  // Le panel prend tout l'écran : inutile de faire tourner le site derrière.
+  if (admin.ouvert) return <AdminPanel onFermer={admin.fermer} />;
 
   return (
     <div className="app" data-phase={phase}>

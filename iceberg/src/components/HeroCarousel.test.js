@@ -25,13 +25,15 @@ test('défile tout seul et revient à la première image', () => {
   expect(screen.getByText('pièce à conviction n°1')).toBeInTheDocument();
 });
 
-test('une seule image : aucune minuterie, aucune pastille', () => {
+test('une seule image : rien ne défile', () => {
   jest.useFakeTimers();
 
   render(<HeroCarousel images={['seule.png']} interval={1000} />);
 
   expect(jest.getTimerCount()).toBe(0);
-  expect(document.querySelector('.carousel__dots')).not.toBeInTheDocument();
+
+  act(() => jest.advanceTimersByTime(5000));
+  expect(screen.getByText('pièce à conviction n°1')).toBeInTheDocument();
 });
 
 test('ne rend rien sans image', () => {

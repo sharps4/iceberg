@@ -4,7 +4,7 @@ import AudioPlayer from './AudioPlayer';
 import Lightbox from './Lightbox';
 import MiniBerg from './MiniBerg';
 import { assetUrl } from '../utils/media';
-import { findEvenement } from '../data/evenements';
+import { findEvenement } from '../data/evenementsStore';
 
 export default function Modal({ entry, onClose, onDive }) {
   const closeRef = useRef(null);
@@ -158,7 +158,9 @@ export default function Modal({ entry, onClose, onDive }) {
         )}
 
         <div className="modal__footer">
-          <img src={layer.image} alt="" className="modal__thumb" />
+          {layer.image && (
+            <img src={assetUrl(layer.image)} alt="" className="modal__thumb" />
+          )}
           <span>Archives de La Manu</span>
         </div>
       </div>
