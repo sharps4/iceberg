@@ -43,6 +43,7 @@ export default function LayerSection({ layer, onSelect }) {
           {layer.items.map((item, index) => {
             const flags = entryFlags(item);
             const extras = [
+              flags.hasEvent && 'son propre iceberg',
               flags.hasImage && 'image',
               flags.hasAudio && 'son',
               flags.hasLink && 'lien'
@@ -56,12 +57,17 @@ export default function LayerSection({ layer, onSelect }) {
                 style={{ '--i': index }}
               >
                 <span className="cards__float" style={{ '--drift': `${(index % 5) * 0.7}s` }}>
-                  <button type="button" className="card" onClick={() => onSelect(item, layer)}>
+                  <button
+                    type="button"
+                    className={`card${flags.hasEvent ? ' card--evenement' : ''}`}
+                    onClick={() => onSelect(item, layer)}
+                  >
                     <span className="card__index">{String(index + 1).padStart(2, '0')}</span>
                     <span className="card__body">
                       <span className="card__title">{item.title}</span>
                       {extras.length > 0 && (
                         <span className="card__badges">
+                          {flags.hasEvent && <Badge kind="iceberg" />}
                           {flags.hasImage && <Badge kind="image" />}
                           {flags.hasAudio && <Badge kind="son" />}
                           {flags.hasLink && <Badge kind="lien" />}
@@ -86,6 +92,7 @@ export default function LayerSection({ layer, onSelect }) {
 }
 
 const BADGES = {
+  iceberg: <path d="M12 3.5L7 11h10zM12 11v9m-5-9l-2.5 4.5L7 17l-1.5 3M17 11l2.5 4.5L17 17l1.5 3" />,
   image: <path d="M4 6.5h16v11H4zM4 15l4.2-4 3.3 3.2L15 10l5 5" />,
   son: <path d="M5 9.5h3l4-3v11l-4-3H5zM16 9a4 4 0 0 1 0 6" />,
   lien: (

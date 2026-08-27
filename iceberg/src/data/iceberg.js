@@ -99,7 +99,8 @@ export const layers = [
       { title: 'Nouveaux B1', explanation: "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination." },
       { title: 'Les ligaments', explanation: "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination." },
       { title: 'Codeurs en Seine', explanation: "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination." },
-      { title: 'LAN Valo', explanation: "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination." },
+      // `event` relie l'entrée à son iceberg dans src/data/evenements.js.
+      { title: 'LAN Valo', explanation: "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination.", event: 'lan-valo' },
       { title: 'Le vélo', explanation: "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination." },
       { title: 'Notes PIC', explanation: "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination." },
       { title: 'Chier à la gueule', explanation: "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination." },
@@ -129,7 +130,7 @@ export const layers = [
       { title: 'Bouliste', explanation: "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination." },
       { title: 'Contrat Porsche', explanation: "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination." },
       { title: 'Kahoot frauduleux', explanation: "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination." },
-      { title: 'Hackaton 2024', explanation: "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination." }
+      { title: 'Hackaton 2024', explanation: "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination.", event: 'hackathon-2024' }
     ]
   },
   {

@@ -3,7 +3,7 @@ import { surface } from '../data/iceberg';
 
 export default function Hero({ layerCount, itemCount, maxDepth, onDive }) {
   return (
-    <header className="hero" id="surface">
+    <header className="hero" id="surface" data-depth-origin>
       <div className="hero__sky" aria-hidden="true">
         <span className="hero__sun" />
       </div>

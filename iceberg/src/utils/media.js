@@ -21,6 +21,7 @@ export const LINK_PATTERN =
 export function entryFlags(item) {
   const media = Array.isArray(item.media) ? item.media : [];
   return {
+    hasEvent: typeof item.event === 'string' && item.event !== '',
     hasImage: media.some((m) => m.type === 'image'),
     hasAudio: media.some((m) => m.type === 'audio'),
     hasLink:

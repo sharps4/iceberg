@@ -2,9 +2,11 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import RichText from './RichText';
 import AudioPlayer from './AudioPlayer';
 import Lightbox from './Lightbox';
+import MiniBerg from './MiniBerg';
 import { assetUrl } from '../utils/media';
+import { findEvenement } from '../data/evenements';
 
-export default function Modal({ entry, onClose }) {
+export default function Modal({ entry, onClose, onDive }) {
   const closeRef = useRef(null);
   const previouslyFocused = useRef(null);
   const [zoomed, setZoomed] = useState(null);
@@ -43,6 +45,7 @@ export default function Modal({ entry, onClose }) {
   const images = media.filter((m) => m.type === 'image');
   const sounds = media.filter((m) => m.type === 'audio');
   const links = Array.isArray(item.links) ? item.links : [];
+  const evenement = item.event ? findEvenement(item.event) : null;
 
   return (
     <div
@@ -76,6 +79,33 @@ export default function Modal({ entry, onClose }) {
         </h3>
 
         <RichText text={item.explanation} className="modal__text" />
+
+        {evenement && onDive && (
+          <button
+            type="button"
+            className="plongee"
+            aria-label={`Plonger vers l'iceberg ${evenement.title}`}
+            style={{ '--accent': evenement.accent }}
+            onClick={() => onDive(evenement.id)}
+          >
+            <span className="plongee__berg">
+              <MiniBerg accent={evenement.accent} />
+            </span>
+            <span className="plongee__body">
+              <span className="plongee__label">Cet événement a son propre iceberg</span>
+              <span className="plongee__name">{evenement.title}</span>
+              <span className="plongee__meta">
+                {evenement.layers.length} paliers · départ à -
+                {evenement.layers[0].depth.toLocaleString('fr-FR')} m
+              </span>
+            </span>
+            <span className="plongee__go" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path d="M12 4v14m0 0l-6-6m6 6l6-6" />
+              </svg>
+            </span>
+          </button>
+        )}
 
         {images.length > 0 && (
           <div className={`preuves preuves--${Math.min(images.length, 2)}`}>

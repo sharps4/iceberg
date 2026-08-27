@@ -4,7 +4,13 @@ import React from 'react';
  * Instrument de bord : profondeur en direct + accès rapide à chaque palier.
  * Rail vertical sur desktop, bandeau compact en haut sur mobile.
  */
-export default function DepthGauge({ layers, depth, progress, activeIndex }) {
+export default function DepthGauge({
+  layers,
+  depth,
+  progress,
+  activeIndex,
+  originLabel = 'Surface'
+}) {
   const active = activeIndex >= 0 ? layers[activeIndex] : null;
 
   const jump = (id) => {
@@ -22,7 +28,7 @@ export default function DepthGauge({ layers, depth, progress, activeIndex }) {
           {depth > 0 ? `-${depth.toLocaleString('fr-FR')}` : '0'}
           <small>m</small>
         </span>
-        <span className="gauge__label">{active ? active.title : 'Surface'}</span>
+        <span className="gauge__label">{active ? active.title : originLabel}</span>
       </div>
 
       <div className="gauge__rail" style={{ '--p': progress }}>

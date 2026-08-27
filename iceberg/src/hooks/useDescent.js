@@ -8,17 +8,18 @@ import { useCallback, useEffect, useRef, useState } from 'react';
  * façon régulière (40 m puis 10 994 m), le compteur accélère naturellement au
  * fur et à mesure de la descente.
  */
-export default function useDescent(layers) {
-  const [state, setState] = useState({ depth: 0, progress: 0, activeIndex: -1 });
+export default function useDescent(layers, startDepth = 0) {
+  const [state, setState] = useState({ depth: startDepth, progress: 0, activeIndex: -1 });
   const anchorsRef = useRef([]);
   const frameRef = useRef(0);
 
   const measure = useCallback(() => {
-    // On reste a 0 m tant que la ligne de flottaison n'est pas franchie.
-    const hero = document.getElementById('surface');
+    // Tant que l'en-tête de la vue n'est pas dépassé, on n'a pas commencé à
+    // descendre : la profondeur reste celle du point de départ.
+    const origin = document.querySelector('[data-depth-origin]');
     const anchors = [
-      { y: 0, depth: 0, index: -1 },
-      { y: hero ? hero.offsetHeight : 0, depth: 0, index: -1 }
+      { y: 0, depth: startDepth, index: -1 },
+      { y: origin ? origin.offsetHeight : 0, depth: startDepth, index: -1 }
     ];
 
     layers.forEach((layer, index) => {
@@ -36,7 +37,7 @@ export default function useDescent(layers) {
     }
 
     anchorsRef.current = anchors;
-  }, [layers]);
+  }, [layers, startDepth]);
 
   const update = useCallback(() => {
     const anchors = anchorsRef.current;
