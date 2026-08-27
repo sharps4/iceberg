@@ -1,5 +1,6 @@
 import React from 'react';
 import { surface } from '../data/iceberg';
+import HeroCarousel from './HeroCarousel';
 
 export default function Hero({ layerCount, itemCount, maxDepth, onDive }) {
   return (
@@ -23,10 +24,7 @@ export default function Hero({ layerCount, itemCount, maxDepth, onDive }) {
 
         <p className="hero__tagline">{surface.tagline}</p>
 
-        <figure className="hero__polaroid">
-          <img src={surface.image} alt="" loading="eager" />
-          <figcaption>pièce à conviction n°1</figcaption>
-        </figure>
+        <HeroCarousel images={surface.images} />
 
         <dl className="hero__stats">
           <div>

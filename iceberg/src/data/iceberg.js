@@ -16,7 +16,17 @@ export const surface = {
   id: 'surface',
   title: 'Iceberg de La Manu',
   tagline: "Ce que tout le monde voit n'est que la partie émergée.",
-  image: fond1
+
+  // Le carrousel du haut. Il défile tout seul : ajoute autant d'images que tu
+  // veux, l'ordre d'affichage est celui de la liste.
+  // Deux écritures acceptées :
+  //   monImage                              -> légende « pièce à conviction n°X »
+  //   { src: monImage, caption: 'Ma légende' }
+  // `src` accepte aussi 'medias/photo.jpg' (dossier public/) ou une URL complète.
+  images: [
+    { src: fond1, caption: 'pièce à conviction n°1' },
+    { src: fond3, caption: 'pièce à conviction n°2' }
+  ]
 };
 
 /**

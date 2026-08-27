@@ -10,7 +10,7 @@ export function assetUrl(src) {
   if (typeof src !== 'string' || src === '') return '';
   if (/^(https?:)?\/\//i.test(src) || /^(data|blob):/i.test(src)) return src;
   if (src.startsWith('/') || src.startsWith('.')) return src;
-  return `${process.env.PUBLIC_URL}/${src.replace(/^\/+/, '')}`;
+  return `${process.env.PUBLIC_URL || ''}/${src.replace(/^\/+/, '')}`;
 }
 
 /** Liens écrits en markdown `[texte](url)` ou collés en clair dans le texte. */
