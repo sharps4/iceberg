@@ -86,7 +86,8 @@ export const layers = [
       { title: 'Changement de direction', explanation: "15 ans de développement pour un échec retentissant." },
       { title: 'Greenoco', explanation: "15 ans de développement pour un échec retentissant." },
       { title: 'Civ6', explanation: "15 ans de développement pour un échec retentissant." },
-      { title: 'Interdiction trottoir', explanation: "15 ans de développement pour un échec retentissant." }
+      { title: 'Interdiction trottoir', explanation: "15 ans de développement pour un échec retentissant." },
+      { title: 'Samy', explanation: "15 ans de développement pour un échec retentissant." },
     ]
   },
   {
@@ -114,7 +115,8 @@ export const layers = [
       { title: 'Le vélo', explanation: "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination." },
       { title: 'Notes PIC', explanation: "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination." },
       { title: 'Chier à la gueule', explanation: "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination." },
-      { title: 'Prime Danemark', explanation: "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination." }
+      { title: 'Prime Danemark', explanation: "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination." },
+      { title: 'Marraine Seafrigo', explanation: "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination." }
     ]
   },
   {
@@ -191,7 +193,8 @@ export const layers = [
       { title: 'Princesse', explanation: "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination." },
       { title: 'Roster Valorant', explanation: "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination." },
       { title: 'La mère de Matt et Edouard Philippe', explanation: "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination." },
-      { title: 'Meilleur élément de LaManu', explanation: "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination." }
+      { title: 'Meilleur élément de LaManu', explanation: "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination." },
+      { title: 'Fléchettes', explanation: "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination." },
     ]
   },
   {
@@ -240,7 +243,9 @@ export const layers = [
       { title: 'Calixte', explanation: "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination." },
       { title: 'A bat les j****', explanation: "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination." },
       { title: 'Isis', explanation: "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination." },
-      { title: 'Le specimen', explanation: "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination." }
+      { title: 'Le specimen', explanation: "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination." },
+      { title: 'Passage dans le bureau', explanation: "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination." },
+      { title: 'Nathan LA PORTE', explanation: "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination." },
     ]
   }
 ];
