@@ -1166,3 +1166,413 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ==========================================================================
+   Pièces jointes : images, sons, liens
+   ========================================================================== */
+
+/* Pastilles sur les cartes ------------------------------------------------ */
+
+.card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.card__badges {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.badge {
+  display: grid;
+  place-items: center;
+  width: 21px;
+  height: 21px;
+  border-radius: 6px;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 32%, transparent);
+  transition: background 0.3s ease, transform 0.3s ease;
+}
+
+.badge svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.card:hover .badge {
+  background: color-mix(in srgb, var(--accent) 28%, transparent);
+  transform: translateY(-1px);
+}
+
+/* Liens ------------------------------------------------------------------- */
+
+.lien {
+  display: inline;
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 100% 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition: background-size 0.3s ease, color 0.25s ease;
+}
+
+.lien:hover {
+  color: #ffffff;
+  background-size: 100% 2px;
+}
+
+.lien svg {
+  display: inline-block;
+  vertical-align: -1px;
+  width: 12px;
+  height: 12px;
+  margin-left: 3px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.liens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.lien--chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: 99px;
+  font-size: 0.84rem;
+  background-image: none;
+  background-color: color-mix(in srgb, var(--accent) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 34%, transparent);
+  transition: background-color 0.25s ease, border-color 0.25s ease,
+    transform 0.25s ease, color 0.25s ease;
+}
+
+.lien--chip svg {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  flex: none;
+}
+
+.lien--chip:hover {
+  transform: translateY(-2px);
+  background-color: color-mix(in srgb, var(--accent) 24%, transparent);
+  border-color: var(--accent);
+}
+
+/* Images ------------------------------------------------------------------ */
+
+.preuves {
+  display: grid;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.preuves--2 {
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+}
+
+.preuve {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border-radius: 14px;
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  transition: border-color 0.3s ease, transform 0.3s ease;
+}
+
+.preuve:hover,
+.preuve:focus-visible {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--accent) 60%, transparent);
+}
+
+.preuve img {
+  width: 100%;
+  max-height: 300px;
+  object-fit: cover;
+  transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.25, 1);
+}
+
+.preuve:hover img {
+  transform: scale(1.03);
+}
+
+.preuve__zoom {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  color: #fff;
+  background: rgba(4, 12, 22, 0.6);
+  backdrop-filter: blur(6px);
+  opacity: 0;
+  transform: scale(0.8);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.preuve__zoom svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.preuve:hover .preuve__zoom,
+.preuve:focus-visible .preuve__zoom {
+  opacity: 1;
+  transform: none;
+}
+
+.preuve__caption {
+  display: block;
+  padding: 9px 12px;
+  text-align: left;
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+  background: rgba(0, 0, 0, 0.35);
+}
+
+/* Visionneuse plein écran */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: grid;
+  place-items: center;
+  padding: clamp(16px, 5vw, 56px);
+  background: rgba(1, 4, 9, 0.92);
+  backdrop-filter: blur(6px);
+  animation: veil 0.22s ease both;
+}
+
+.lightbox__figure {
+  max-width: 100%;
+  animation: panelIn 0.3s cubic-bezier(0.2, 0.8, 0.25, 1) both;
+}
+
+.lightbox__figure img {
+  max-width: 100%;
+  max-height: 78vh;
+  border-radius: 10px;
+  box-shadow: 0 40px 90px -30px #000;
+}
+
+.lightbox__figure figcaption {
+  margin-top: 12px;
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--ink-faint);
+}
+
+.lightbox__close {
+  position: absolute;
+  top: clamp(14px, 3vw, 28px);
+  right: clamp(14px, 3vw, 28px);
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  transition: background 0.25s ease, transform 0.25s ease;
+}
+
+.lightbox__close:hover {
+  background: rgba(255, 255, 255, 0.18);
+  transform: rotate(90deg);
+}
+
+.lightbox__close svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+/* Sons -------------------------------------------------------------------- */
+
+.sounds {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.sound {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 11px 15px 11px 11px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  transition: border-color 0.35s ease, background 0.35s ease;
+}
+
+.sound.is-playing {
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  background: color-mix(in srgb, var(--accent) 9%, rgba(255, 255, 255, 0.04));
+}
+
+.sound__button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  color: #04121e;
+  background: var(--accent);
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 60%, transparent);
+  transition: transform 0.25s ease, box-shadow 0.35s ease;
+}
+
+.sound__button:hover {
+  transform: scale(1.07);
+}
+
+.sound.is-playing .sound__button {
+  animation: ping 2.2s ease-out infinite;
+}
+
+@keyframes ping {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 14px transparent;
+  }
+}
+
+.sound__button svg {
+  width: 19px;
+  height: 19px;
+  fill: currentColor;
+  stroke: none;
+  margin-left: 1px;
+}
+
+.sound__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.sound__title {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sound__wave {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 26px;
+  cursor: pointer;
+}
+
+.sound__bar {
+  flex: 1;
+  height: calc(var(--h) * 100%);
+  min-height: 3px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.22);
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.sound__bar.is-played {
+  background: var(--accent);
+}
+
+.sound.is-playing .sound__bar.is-played {
+  animation: pulseBar 0.9s ease-in-out infinite alternate;
+  animation-delay: calc(var(--i) * -0.06s);
+}
+
+@keyframes pulseBar {
+  from {
+    transform: scaleY(0.82);
+  }
+  to {
+    transform: scaleY(1.12);
+  }
+}
+
+.sound__wave:hover .sound__bar {
+  background: rgba(255, 255, 255, 0.34);
+}
+
+.sound__wave:hover .sound__bar.is-played {
+  background: var(--accent);
+}
+
+.sound__time {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.sound--dead {
+  justify-content: space-between;
+  color: var(--ink-faint);
+}
+
+.sound__error {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: #ff8fa3;
+}
+
+@media (max-width: 480px) {
+  .sound {
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+
+  .sound__time {
+    width: 100%;
+    text-align: right;
+  }
+}

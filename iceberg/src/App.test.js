@@ -27,14 +27,19 @@ test("ouvre la fiche d'une entrée puis la referme", async () => {
   const user = userEvent.setup();
   render(<App />);
 
-  const [layer] = layers;
-  const [item] = layer.items;
+  // Une entrée en texte brut : son explication s'affiche telle quelle, sans
+  // liens ni médias qui transformeraient le rendu.
+  const plain = (entry) => !entry.media && !/https?:\/\//.test(entry.explanation);
+  const layer = layers.find((l) => l.items.some(plain));
+  const item = layer.items.find(plain);
 
-  await user.click(screen.getByRole('button', { name: new RegExp(item.title, 'i') }));
+  // getByText plutôt que getByRole : calculer le nom accessible des ~90 cartes
+  // est lent au point de faire expirer le test.
+  await user.click(screen.getAllByText(item.title)[0]);
 
   const dialog = screen.getByRole('dialog');
   expect(dialog).toHaveTextContent(item.explanation);
 
-  await user.click(screen.getByRole('button', { name: /fermer/i }));
+  await user.click(screen.getByLabelText('Fermer'));
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-});
+}, 15000);

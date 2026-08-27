@@ -6,6 +6,8 @@ import fond5 from '../images/leplusbg.png';
 import fond6 from '../images/RAZZOK_Yanis.png';
 import fond7 from '../images/darkchrichri.jpg';
 import fond8 from '../images/ah-oui.png';
+// Image utilisée par l'entrée d'exemple du Logo-Tier — à retirer avec elle.
+import exemple from '../images/screenlegendaire.png';
 
 /**
  * Le sommet de l'iceberg : ce que tout le monde voit depuis la surface.
@@ -23,6 +25,21 @@ export const surface = {
  *  - `accent`   : couleur bioluminescente du palier.
  *  - `from`/`to`: dégradé de l'eau. Le `to` d'un palier est toujours le `from`
  *                 du suivant pour que la descente reste continue.
+ *
+ * Chaque entrée d'un palier :
+ *   {
+ *     title: 'Le vélo',
+ *     explanation: "Texte. Les liens [écrits comme ça](https://…) ou collés en
+ *                   clair https://… deviennent cliquables tout seuls.",
+ *     media: [                                            // facultatif
+ *       { type: 'image', src: 'medias/velo.jpg', caption: 'Légende' },
+ *       { type: 'audio', src: 'medias/cri.mp3', title: 'Le cri de Nico' }
+ *     ],
+ *     links: [{ label: 'Le thread', url: 'https://…' }]    // facultatif
+ *   }
+ *
+ * `src` : soit un fichier déposé dans `public/medias/` (voir le README qui s'y
+ * trouve), soit une URL complète, soit une image importée en haut de ce fichier.
  */
 export const layers = [
   {
@@ -36,7 +53,19 @@ export const layers = [
     from: '#2f9dc4',
     to: '#1c7ba6',
     items: [
-      { title: '300 cv de clémentine', explanation: "Le crash du jeu vidéo de 1983 causé en partie par E.T. sur Atari." },
+      {
+        // ---- ENTRÉE D'EXEMPLE : montre image + son + liens. À remplacer. ----
+        title: '300 cv de clémentine',
+        explanation:
+          "Le crash du jeu vidéo de 1983 causé en partie par E.T. sur Atari. " +
+          "Un lien s'écrit [comme ceci](https://fr.wikipedia.org/wiki/Krach_du_jeu_vidéo_de_1983), " +
+          "et une URL collée en clair devient cliquable aussi : https://www.atari.com",
+        media: [
+          { type: 'image', src: exemple, caption: "Légende de l'image" },
+          { type: 'audio', src: 'medias/sonar.wav', title: 'Ping sonar (son de démo)' }
+        ],
+        links: [{ label: 'Un lien en pastille', url: 'https://fr.wikipedia.org' }]
+      },
       { title: '~7000€/an', explanation: "La fermeture soudaine de Telltale Games en 2018." },
       { title: "B2 et Christophe bloqué dans l'ascenseur", explanation: "15 ans de développement pour un échec retentissant." },
       { title: 'Léo hackathon', explanation: "15 ans de développement pour un échec retentissant." },
@@ -46,7 +75,8 @@ export const layers = [
       { title: 'Départ Seb & Fred', explanation: "15 ans de développement pour un échec retentissant." },
       { title: 'Changement de direction', explanation: "15 ans de développement pour un échec retentissant." },
       { title: 'Greenoco', explanation: "15 ans de développement pour un échec retentissant." },
-      { title: 'Civ6', explanation: "15 ans de développement pour un échec retentissant." }
+      { title: 'Civ6', explanation: "15 ans de développement pour un échec retentissant." },
+      { title: 'Interdiction trottoir', explanation: "15 ans de développement pour un échec retentissant." }
     ]
   },
   {
@@ -72,7 +102,8 @@ export const layers = [
       { title: 'LAN Valo', explanation: "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination." },
       { title: 'Le vélo', explanation: "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination." },
       { title: 'Notes PIC', explanation: "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination." },
-      { title: 'Chier à la gueule', explanation: "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination." }
+      { title: 'Chier à la gueule', explanation: "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination." },
+      { title: 'Prime Danemark', explanation: "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination." }
     ]
   },
   {
@@ -123,7 +154,8 @@ export const layers = [
       { title: 'Analyste KCORP', explanation: "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination." },
       { title: 'Le ruiné du casino', explanation: "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination." },
       { title: '9/11 simulator', explanation: "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination." },
-      { title: 'Nico/Chloé/Clémentine', explanation: "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination." }
+      { title: 'Nico/Chloé/Clémentine', explanation: "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination." },
+      { title: 'Daronne de clément / Femme de christophe', explanation: "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination." }
     ]
   },
   {
@@ -147,7 +179,8 @@ export const layers = [
       { title: 'CAF', explanation: "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination." },
       { title: 'Princesse', explanation: "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination." },
       { title: 'Roster Valorant', explanation: "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination." },
-      { title: 'La mère de Matt et Edouard Philippe', explanation: "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination." }
+      { title: 'La mère de Matt et Edouard Philippe', explanation: "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination." },
+      { title: 'Meilleur élément de LaManu', explanation: "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination." }
     ]
   },
   {
@@ -170,7 +203,8 @@ export const layers = [
       { title: 'Nièce de Poutine', explanation: "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination." },
       { title: 'Antoine', explanation: "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination." },
       { title: 'Sponso Bumbl', explanation: "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination." },
-      { title: 'Léo', explanation: "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination." }
+      { title: 'Léo', explanation: "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination." },
+      { title: 'Soirée Démon', explanation: "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination." },
     ]
   },
   {
@@ -194,7 +228,8 @@ export const layers = [
       { title: "L'accent", explanation: "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination." },
       { title: 'Calixte', explanation: "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination." },
       { title: 'A bat les j****', explanation: "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination." },
-      { title: 'Isis', explanation: "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination." }
+      { title: 'Isis', explanation: "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination." },
+      { title: 'Le specimen', explanation: "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination." }
     ]
   }
 ];

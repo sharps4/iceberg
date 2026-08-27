@@ -1,4 +1,5 @@
 import React from 'react';
+import { entryFlags } from '../utils/media';
 
 export default function LayerSection({ layer, onSelect }) {
   return (
@@ -39,28 +40,66 @@ export default function LayerSection({ layer, onSelect }) {
         </div>
 
         <ul className="cards">
-          {layer.items.map((item, index) => (
-            <li
-              key={`${layer.id}-${index}`}
-              className="cards__cell"
-              data-reveal
-              style={{ '--i': index }}
-            >
-              <span className="cards__float" style={{ '--drift': `${(index % 5) * 0.7}s` }}>
-                <button type="button" className="card" onClick={() => onSelect(item, layer)}>
-                  <span className="card__index">{String(index + 1).padStart(2, '0')}</span>
-                  <span className="card__title">{item.title}</span>
-                  <span className="card__more" aria-hidden="true">
-                    <svg viewBox="0 0 24 24">
-                      <path d="M5 12h14m-6-6l6 6l-6 6" />
-                    </svg>
-                  </span>
-                </button>
-              </span>
-            </li>
-          ))}
+          {layer.items.map((item, index) => {
+            const flags = entryFlags(item);
+            const extras = [
+              flags.hasImage && 'image',
+              flags.hasAudio && 'son',
+              flags.hasLink && 'lien'
+            ].filter(Boolean);
+
+            return (
+              <li
+                key={`${layer.id}-${index}`}
+                className="cards__cell"
+                data-reveal
+                style={{ '--i': index }}
+              >
+                <span className="cards__float" style={{ '--drift': `${(index % 5) * 0.7}s` }}>
+                  <button type="button" className="card" onClick={() => onSelect(item, layer)}>
+                    <span className="card__index">{String(index + 1).padStart(2, '0')}</span>
+                    <span className="card__body">
+                      <span className="card__title">{item.title}</span>
+                      {extras.length > 0 && (
+                        <span className="card__badges">
+                          {flags.hasImage && <Badge kind="image" />}
+                          {flags.hasAudio && <Badge kind="son" />}
+                          {flags.hasLink && <Badge kind="lien" />}
+                          <span className="sr-only">Contient : {extras.join(', ')}</span>
+                        </span>
+                      )}
+                    </span>
+                    <span className="card__more" aria-hidden="true">
+                      <svg viewBox="0 0 24 24">
+                        <path d="M5 12h14m-6-6l6 6l-6 6" />
+                      </svg>
+                    </span>
+                  </button>
+                </span>
+              </li>
+            );
+          })}
         </ul>
       </div>
     </section>
+  );
+}
+
+const BADGES = {
+  image: <path d="M4 6.5h16v11H4zM4 15l4.2-4 3.3 3.2L15 10l5 5" />,
+  son: <path d="M5 9.5h3l4-3v11l-4-3H5zM16 9a4 4 0 0 1 0 6" />,
+  lien: (
+    <>
+      <path d="M10 13a4.4 4.4 0 0 0 6.6.4l2.6-2.6a4.4 4.4 0 0 0-6.2-6.2L11.5 6" />
+      <path d="M14 11a4.4 4.4 0 0 0-6.6-.4l-2.6 2.6a4.4 4.4 0 0 0 6.2 6.2L12.5 18" />
+    </>
+  )
+};
+
+function Badge({ kind }) {
+  return (
+    <span className={`badge badge--${kind}`} aria-hidden="true">
+      <svg viewBox="0 0 24 24">{BADGES[kind]}</svg>
+    </span>
   );
 }

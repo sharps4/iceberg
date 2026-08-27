@@ -1,8 +1,13 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import RichText from './RichText';
+import AudioPlayer from './AudioPlayer';
+import Lightbox from './Lightbox';
+import { assetUrl } from '../utils/media';
 
 export default function Modal({ entry, onClose }) {
   const closeRef = useRef(null);
   const previouslyFocused = useRef(null);
+  const [zoomed, setZoomed] = useState(null);
 
   useEffect(() => {
     if (!entry) return undefined;
@@ -11,6 +16,7 @@ export default function Modal({ entry, onClose }) {
     closeRef.current?.focus();
 
     const onKeyDown = (event) => {
+      // La visionneuse plein écran gère sa propre touche Échap.
       if (event.key === 'Escape') onClose();
     };
 
@@ -25,9 +31,18 @@ export default function Modal({ entry, onClose }) {
     };
   }, [entry, onClose]);
 
+  // Une nouvelle entrée referme la visionneuse restée ouverte.
+  useEffect(() => setZoomed(null), [entry]);
+
+  const closeZoom = useCallback(() => setZoomed(null), []);
+
   if (!entry) return null;
 
   const { item, layer } = entry;
+  const media = Array.isArray(item.media) ? item.media : [];
+  const images = media.filter((m) => m.type === 'image');
+  const sounds = media.filter((m) => m.type === 'audio');
+  const links = Array.isArray(item.links) ? item.links : [];
 
   return (
     <div
@@ -60,13 +75,65 @@ export default function Modal({ entry, onClose }) {
           {item.title}
         </h3>
 
-        <p className="modal__text">{item.explanation}</p>
+        <RichText text={item.explanation} className="modal__text" />
+
+        {images.length > 0 && (
+          <div className={`preuves preuves--${Math.min(images.length, 2)}`}>
+            {images.map((image, index) => {
+              const src = assetUrl(image.src);
+              return (
+                <button
+                  type="button"
+                  key={`${src}-${index}`}
+                  className="preuve"
+                  onClick={() => setZoomed({ ...image, src })}
+                  aria-label={`Agrandir : ${image.caption || image.alt || 'image'}`}
+                >
+                  <img src={src} alt={image.alt || image.caption || ''} loading="lazy" />
+                  <span className="preuve__zoom" aria-hidden="true">
+                    <svg viewBox="0 0 24 24">
+                      <circle cx="11" cy="11" r="6.5" />
+                      <path d="M15.8 15.8L21 21M11 8.6v4.8M8.6 11h4.8" />
+                    </svg>
+                  </span>
+                  {image.caption && <span className="preuve__caption">{image.caption}</span>}
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        {sounds.length > 0 && (
+          <div className="sounds">
+            {sounds.map((sound, index) => (
+              <AudioPlayer key={`${sound.src}-${index}`} src={sound.src} title={sound.title} />
+            ))}
+          </div>
+        )}
+
+        {links.length > 0 && (
+          <ul className="liens">
+            {links.map((link, index) => (
+              <li key={`${link.url}-${index}`}>
+                <a href={link.url} target="_blank" rel="noopener noreferrer" className="lien lien--chip">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7" />
+                    <path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7" />
+                  </svg>
+                  {link.label || link.url}
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
 
         <div className="modal__footer">
           <img src={layer.image} alt="" className="modal__thumb" />
           <span>Archives de La Manu</span>
         </div>
       </div>
+
+      <Lightbox image={zoomed} onClose={closeZoom} />
     </div>
   );
 }

@@ -13,12 +13,15 @@ export default function App() {
   const [entry, setEntry] = useState(null);
   const { depth, progress, activeIndex } = useDescent(layers);
 
-  useReveal([]);
-
   const itemCount = useMemo(
     () => layers.reduce((total, layer) => total + layer.items.length, 0),
     []
   );
+
+  // Dépend du nombre d'entrées : une entrée ajoutée aux données est bien
+  // observée, au lieu de rester invisible faute d'avoir existé au montage.
+  useReveal([itemCount]);
+
   const maxDepth = useMemo(
     () => layers.reduce((max, layer) => Math.max(max, layer.depth), 0),
     []
