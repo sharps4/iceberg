@@ -19,6 +19,7 @@
 const EMPREINTE = '0d49d45ed0a46b51229f4f93c88174b66409fe603ed8a28566a1edb26c6a7358';
 
 const CLE_SESSION = 'iceberg:admin';
+const CLE_SECRET = 'iceberg:admin:secret';
 
 async function empreinteDe(texte) {
   const octets = new TextEncoder().encode(texte);
@@ -45,10 +46,22 @@ export async function verifier(motDePasse) {
 
   try {
     window.sessionStorage.setItem(CLE_SESSION, '1');
+    // Gardé le temps de l'onglet : le bouton « Publier » le renvoie au serveur,
+    // qui est seul à pouvoir le valider pour de bon.
+    window.sessionStorage.setItem(CLE_SECRET, motDePasse);
   } catch {
     /* Session non mémorisée : il faudra retaper le mot de passe. Pas bloquant. */
   }
   return null;
+}
+
+/** Le mot de passe saisi à la connexion, s'il a pu être gardé. */
+export function motDePasseSession() {
+  try {
+    return window.sessionStorage.getItem(CLE_SECRET) || '';
+  } catch {
+    return '';
+  }
 }
 
 /** Vrai si le mot de passe a déjà été donné dans cet onglet. */
@@ -63,6 +76,7 @@ export function dejaConnecte() {
 export function deconnecter() {
   try {
     window.sessionStorage.removeItem(CLE_SESSION);
+    window.sessionStorage.removeItem(CLE_SECRET);
   } catch {
     /* rien à faire */
   }

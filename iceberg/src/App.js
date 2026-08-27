@@ -1,6 +1,6 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import './App.css';
-import { layers } from './data/iceberg';
+import { useIceberg } from './data/icebergStore';
 import { useEvenements, findEvenement } from './data/evenementsStore';
 import Hero from './components/Hero';
 import DepthGauge from './components/DepthGauge';
@@ -19,6 +19,7 @@ import AdminPanel from './admin/AdminPanel';
 export default function App() {
   const [entry, setEntry] = useState(null);
   const admin = useAdminRoute();
+  const { surface, layers } = useIceberg();
   const evenements = useEvenements();
   const { view, phase, target, stageClass, dive, back } = useDive();
 
@@ -30,18 +31,16 @@ export default function App() {
     evenement ? evenement.layers[0].depth : 0
   );
 
-  // Dépend de la vue : les entrées d'un iceberg d'événement doivent être
-  // observées à leur tour, sinon elles restent invisibles.
-  useReveal([view]);
-
   const itemCount = useMemo(
     () => layers.reduce((total, layer) => total + layer.items.length, 0),
-    []
+    [layers]
   );
   const maxDepth = useMemo(
     () => layers.reduce((max, layer) => Math.max(max, layer.depth), 0),
-    []
+    [layers]
   );
+
+  useReveal();
 
   const openEntry = useCallback((item, layer) => setEntry({ item, layer }), []);
   const closeEntry = useCallback(() => setEntry(null), []);
@@ -56,9 +55,9 @@ export default function App() {
   );
 
   const goDown = useCallback(() => {
-    const first = document.getElementById(`palier-${layers[0].id}`);
-    if (first) first.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }, []);
+    const premier = layers[0] && document.getElementById(`palier-${layers[0].id}`);
+    if (premier) premier.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [layers]);
 
   const goUp = useCallback(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -106,6 +105,7 @@ export default function App() {
         ) : (
           <>
             <Hero
+              surface={surface}
               layerCount={layers.length}
               itemCount={itemCount}
               maxDepth={maxDepth}

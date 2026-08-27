@@ -75,6 +75,33 @@ export function chainerDegrades(evenement) {
   return { ...evenement, layers };
 }
 
+/** Contrôles communs aux paliers, qu'ils soient du grand iceberg ou d'un événement. */
+export function problemesPaliers(layers) {
+  const liste = [];
+
+  if (!layers?.length) {
+    liste.push('Il faut au moins un palier.');
+    return liste;
+  }
+
+  layers.forEach((palier, i) => {
+    const rang = i + 1;
+    if (!palier.id?.trim()) liste.push(`Palier ${rang} : l'identifiant est vide.`);
+    if (!palier.title?.trim()) liste.push(`Palier ${rang} : le titre est vide.`);
+    if (!palier.items?.length) liste.push(`Palier ${rang} : il faut au moins une entrée.`);
+    if (!Number.isFinite(palier.depth)) liste.push(`Palier ${rang} : la profondeur est invalide.`);
+    palier.items?.forEach((entree, j) => {
+      if (!entree.title?.trim()) liste.push(`Palier ${rang}, entrée ${j + 1} : le titre est vide.`);
+    });
+  });
+
+  const identifiants = layers.map((p) => p.id);
+  if (new Set(identifiants).size !== identifiants.length)
+    liste.push('Deux paliers portent le même identifiant.');
+
+  return liste;
+}
+
 /** Renvoie la liste des problèmes bloquants pour un événement. */
 export function problemes(evenement, tous) {
   const liste = [];
@@ -87,23 +114,27 @@ export function problemes(evenement, tous) {
     liste.push(`L'identifiant « ${evenement.id} » est déjà pris par un autre événement.`);
 
   if (!evenement.title?.trim()) liste.push('Le titre est vide.');
-  if (!evenement.layers?.length) liste.push('Il faut au moins un palier.');
 
-  evenement.layers?.forEach((palier, i) => {
-    const rang = i + 1;
-    if (!palier.title?.trim()) liste.push(`Palier ${rang} : le titre est vide.`);
-    if (!palier.items?.length) liste.push(`Palier ${rang} : il faut au moins une entrée.`);
-    if (!Number.isFinite(palier.depth)) liste.push(`Palier ${rang} : la profondeur est invalide.`);
-    palier.items?.forEach((entree, j) => {
-      if (!entree.title?.trim()) liste.push(`Palier ${rang}, entrée ${j + 1} : le titre est vide.`);
-    });
+  return liste.concat(problemesPaliers(evenement.layers));
+}
+
+/** Idem pour le grand iceberg. */
+export function problemesIceberg(iceberg) {
+  const liste = [];
+
+  if (!iceberg?.surface?.title?.trim()) liste.push('Le titre de la surface est vide.');
+  if (!iceberg?.surface?.images?.length)
+    liste.push("Le carrousel du haut a besoin d'au moins une image.");
+
+  iceberg?.surface?.images?.forEach((image, i) => {
+    if (!image?.src?.trim()) liste.push(`Image ${i + 1} du carrousel : le fichier est vide.`);
   });
 
-  const identifiants = (evenement.layers || []).map((p) => p.id);
-  if (new Set(identifiants).size !== identifiants.length)
-    liste.push('Deux paliers portent le même identifiant.');
+  return liste.concat(problemesPaliers(iceberg?.layers));
+}
 
-  return liste;
+export function nouvelleImageSurface() {
+  return { src: '', caption: '' };
 }
 
 /** Avertissements non bloquants : on peut publier, mais ça se verra. */

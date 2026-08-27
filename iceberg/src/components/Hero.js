@@ -1,8 +1,12 @@
 import React from 'react';
-import { surface } from '../data/iceberg';
 import HeroCarousel from './HeroCarousel';
 
-export default function Hero({ layerCount, itemCount, maxDepth, onDive }) {
+export default function Hero({ surface, layerCount, itemCount, maxDepth, onDive }) {
+  // « Iceberg de La Manu » se dessine sur deux lignes : le premier mot en gros,
+  // le reste en dessous, plus léger.
+  const [titre, ...suite] = (surface.title || '').split(' ');
+  const sousTitre = suite.join(' ');
+
   return (
     <header className="hero" id="surface" data-depth-origin>
       <div className="hero__sky" aria-hidden="true">
@@ -18,8 +22,10 @@ export default function Hero({ layerCount, itemCount, maxDepth, onDive }) {
         </p>
 
         <h1 className="hero__title">
-          <span className="hero__title-line">Iceberg</span>
-          <span className="hero__title-line hero__title-line--alt">de La Manu</span>
+          <span className="hero__title-line">{titre}</span>
+          {sousTitre && (
+            <span className="hero__title-line hero__title-line--alt">{sousTitre}</span>
+          )}
         </h1>
 
         <p className="hero__tagline">{surface.tagline}</p>

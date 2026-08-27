@@ -4,8 +4,10 @@ import {
   nouveauPalier,
   chainerDegrades,
   problemes,
+  problemesIceberg,
   remarques
 } from './modeles';
+import { icebergParDefaut } from '../data/iceberg';
 
 test('slug enlève accents, majuscules et ponctuation', () => {
   expect(slug("Soirée de fin d'année")).toBe('soiree-de-fin-d-annee');
@@ -63,4 +65,23 @@ test('remarques signale une profondeur qui ne descend pas', () => {
     ]
   };
   expect(remarques(evenement).join(' | ')).toMatch(/pas plus profond/i);
+});
+
+test("le grand iceberg livré avec le site est valide", () => {
+  expect(problemesIceberg(icebergParDefaut)).toEqual([]);
+});
+
+test('problemesIceberg repère surface vide, carrousel vide et paliers en double', () => {
+  const casse = {
+    surface: { title: '  ', tagline: '', images: [] },
+    layers: [
+      { ...nouveauPalier(0), id: 'meme' },
+      { ...nouveauPalier(1), id: 'meme' }
+    ]
+  };
+
+  const trouves = problemesIceberg(casse).join(' | ');
+  expect(trouves).toMatch(/titre de la surface/i);
+  expect(trouves).toMatch(/au moins une image/i);
+  expect(trouves).toMatch(/même identifiant/i);
 });

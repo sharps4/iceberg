@@ -98,6 +98,62 @@
   gap: 8px;
 }
 
+/* Onglets ---------------------------------------------------------------- */
+
+.adm-onglets {
+  display: flex;
+  gap: 6px;
+  margin: 16px clamp(16px, 3vw, 30px) 0;
+  border-bottom: 1px solid var(--adm-bord);
+}
+
+.adm-onglet {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 16px;
+  margin-bottom: -1px;
+  border: 1px solid transparent;
+  border-bottom: 0;
+  border-radius: 10px 10px 0 0;
+  background: none;
+  color: var(--adm-doux);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.2s ease, background 0.2s ease;
+}
+
+.adm-onglet:hover {
+  color: var(--adm-encre);
+}
+
+.adm-onglet.est-actif {
+  color: var(--adm-encre);
+  background: var(--adm-carte);
+  border-color: var(--adm-bord);
+}
+
+.adm-onglet__point {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--adm-avert);
+  box-shadow: 0 0 8px var(--adm-avert);
+}
+
+.adm-onglet__casse {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: #2a0710;
+  background: var(--adm-danger);
+}
+
 /* Bandeau d'état --------------------------------------------------------- */
 
 .adm-etat {
@@ -168,6 +224,71 @@
   opacity: 0.7;
 }
 
+.adm-message a {
+  color: inherit;
+  font-weight: 700;
+}
+
+/* Dialogue de publication ------------------------------------------------- */
+
+.adm-voile {
+  position: fixed;
+  inset: 0;
+  z-index: 600;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(2, 8, 16, 0.72);
+  backdrop-filter: blur(8px);
+}
+
+.adm-dialogue {
+  width: min(430px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 26px;
+  border-radius: 16px;
+  background: var(--adm-carte);
+  border: 1px solid var(--adm-bord);
+  box-shadow: 0 40px 80px -30px #000;
+}
+
+.adm-dialogue h3 {
+  font-size: 1.15rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.adm-dialogue__texte {
+  font-size: 0.86rem;
+  line-height: 1.55;
+  color: var(--adm-doux);
+}
+
+.adm-dialogue__texte code {
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: rgba(0, 0, 0, 0.4);
+  font-size: 0.92em;
+}
+
+.adm-dialogue__erreur {
+  padding: 10px 12px;
+  border-radius: 9px;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: #ffdde3;
+  background: rgba(255, 107, 129, 0.14);
+  border: 1px solid rgba(255, 107, 129, 0.45);
+}
+
+.adm-dialogue__actions {
+  display: flex;
+  gap: 9px;
+  margin-top: 2px;
+}
+
 /* Corps ------------------------------------------------------------------ */
 
 .adm-corps {
@@ -182,6 +303,11 @@
   .adm-corps {
     grid-template-columns: 1fr;
   }
+}
+
+/* Onglet « Grand iceberg » : pas de colonne de gauche, tout la largeur. */
+.adm-corps.adm-corps--simple {
+  grid-template-columns: 1fr;
 }
 
 .adm-liste-evts {

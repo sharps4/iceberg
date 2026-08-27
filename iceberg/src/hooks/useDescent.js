@@ -111,10 +111,18 @@ export default function useDescent(layers, startDepth = 0) {
     // Les images du site changent la hauteur du document une fois chargées.
     window.addEventListener('load', onResize);
 
+    // Le contenu lui-même peut changer sans que la fenêtre bouge : panel
+    // d'administration qu'on referme, plongée vers un événement, entrée
+    // ajoutée. On remesure dès que la page change de taille.
+    const surTaille =
+      typeof ResizeObserver === 'function' ? new ResizeObserver(onResize) : null;
+    surTaille?.observe(document.body);
+
     return () => {
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onResize);
       window.removeEventListener('load', onResize);
+      surTaille?.disconnect();
       window.cancelAnimationFrame(frameRef.current);
       window.clearTimeout(timer);
     };
