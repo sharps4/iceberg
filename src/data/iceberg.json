@@ -136,7 +136,14 @@
           "title": "PNJs",
           "explanation": "Etiquette du PNJ: William \nCitation: \"On va pas réinventer la roue\"",
           "addedBy": "Clément",
-          "addedAt": "2026-12-10"
+          "addedAt": "2026-12-10",
+          "media": [
+            {
+              "type": "image",
+              "src": "medias/172px-plains-villager-base-je2-c3984523.webp",
+              "caption": ""
+            }
+          ]
         },
         {
           "id": "entree-8edf39ee",
@@ -168,7 +175,14 @@
           "title": "Les ligaments",
           "explanation": "Yanis qui se fait les croisés en B2 RIP on l'a pas vu pendant 6 mois. Salva l'a bien sucé à son retour",
           "addedBy": "Clément",
-          "addedAt": "2026-12-10"
+          "addedAt": "2026-12-10",
+          "media": [
+            {
+              "type": "image",
+              "src": "medias/ortho-rupture-croise-anterieur2-jpg-4e22bf4b.webp",
+              "caption": ""
+            }
+          ]
         },
         {
           "id": "entree-821c4663",
@@ -181,14 +195,30 @@
           "id": "entree-c6e8b515",
           "title": "LAN Valo",
           "explanation": "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination.",
-          "event": "lan-valo"
+          "event": "lan-valo",
+          "media": [
+            {
+              "type": "image",
+              "src": "medias/ps-f2p-val-console-launch-16x9-9bf1e1ac.jpg",
+              "caption": ""
+            }
+          ],
+          "addedBy": "Pitch",
+          "addedAt": "2026-12-10"
         },
         {
           "id": "entree-db22eba4",
           "title": "Le vélo",
           "explanation": "Selon la prophétie de la manu \"qui laisse son vélo en bas le matin, le retrouve avec la salle dans le panier le soir\"",
           "addedBy": "Clément",
-          "addedAt": "2026-12-10"
+          "addedAt": "2026-12-10",
+          "media": [
+            {
+              "type": "image",
+              "src": "medias/selle-velo-top-confort-respiro-relaxed-65f75901.jpg",
+              "caption": ""
+            }
+          ]
         },
         {
           "id": "entree-e36b379f",
@@ -200,14 +230,30 @@
         {
           "id": "entree-eb6bf965",
           "title": "Chier à la gueule",
-          "explanation": "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination."
+          "explanation": "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination.",
+          "media": [
+            {
+              "type": "image",
+              "src": "medias/bajs-34e879c7.jpg",
+              "caption": ""
+            }
+          ],
+          "addedBy": "Pitch",
+          "addedAt": "2026-12-10"
         },
         {
           "id": "entree-e5de1c56",
           "title": "Prime Danemark",
           "explanation": "La légende raconte que Léo attend encore la prime !\n\nSoit disant Siemens regardait pour l'envoyer au Danemark",
           "addedBy": "Clément",
-          "addedAt": "2026-12-10"
+          "addedAt": "2026-12-10",
+          "media": [
+            {
+              "type": "image",
+              "src": "medias/stockvault-denmark-flag209298-b2d9318e.webp",
+              "caption": ""
+            }
+          ]
         },
         {
           "id": "entree-c0be9fad",
@@ -234,7 +280,14 @@
           "title": "Fil rouge BlindUp",
           "explanation": "\"On va pas tourner autour du vide\"\nProjet de merde / emploi fictif / esclavage / rend l'argent",
           "addedBy": "Clément",
-          "addedAt": "2026-12-10"
+          "addedAt": "2026-12-10",
+          "media": [
+            {
+              "type": "image",
+              "src": "medias/2048-96800a05.webp",
+              "caption": ""
+            }
+          ]
         },
         {
           "id": "entree-e3aa3922",
@@ -275,7 +328,14 @@
           "title": "Koumbaya malo",
           "explanation": "Fermez les yeux, inspirez, retenez, expirez, et quand vous le sentez, vous ouvrez les yeux et vous dites BONJOUR !\n\nSalva a gueulé BONJOUR en visio avec le micro mute...",
           "addedBy": "Clément",
-          "addedAt": "2026-12-10"
+          "addedAt": "2026-12-10",
+          "media": [
+            {
+              "type": "image",
+              "src": "medias/hqdefault-7ab9fe68.jpg",
+              "caption": ""
+            }
+          ]
         },
         {
           "id": "entree-151cc03f",
@@ -344,7 +404,14 @@
           "title": "La cave de Christophe",
           "explanation": "On soupçonne Christophe d'avoir enfermé Edwin dans sa cave, en fait il est pas à Bordeaux !",
           "addedBy": "Clément",
-          "addedAt": "2026-12-10"
+          "addedAt": "2026-12-10",
+          "media": [
+            {
+              "type": "image",
+              "src": "medias/amenager-cave-bacc2969.webp",
+              "caption": ""
+            }
+          ]
         },
         {
           "id": "entree-3635fddc",
@@ -368,7 +435,16 @@
         {
           "id": "entree-d05f77aa",
           "title": "DBCOM",
-          "explanation": "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination."
+          "explanation": "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination.",
+          "media": [
+            {
+              "type": "image",
+              "src": "medias/logo-2020-2-e9f9c633.png",
+              "caption": ""
+            }
+          ],
+          "addedBy": "Pitch",
+          "addedAt": "2026-12-10"
         },
         {
           "id": "entree-e5f4ae0a",
@@ -387,7 +463,14 @@
           "title": "9/11 simulator",
           "explanation": "Clément qui fonce dans les tours sur flight simulator et repaye le jeu",
           "addedBy": "Clément",
-          "addedAt": "2026-12-10"
+          "addedAt": "2026-12-10",
+          "media": [
+            {
+              "type": "image",
+              "src": "medias/03sept11gallery-ngsversion-1441980018262-2ce5864c.webp",
+              "caption": ""
+            }
+          ]
         },
         {
           "id": "entree-96d3cc6e",
@@ -445,7 +528,14 @@
           "title": "Thomas-096",
           "explanation": "A-t'on besoin d'en parler ?",
           "addedBy": "Clément",
-          "addedAt": "2026-12-10"
+          "addedAt": "2026-12-10",
+          "media": [
+            {
+              "type": "image",
+              "src": "medias/scp-096-rage-scopo-9a69e243.webp",
+              "caption": ""
+            }
+          ]
         },
         {
           "id": "entree-a3dd715f",
@@ -534,14 +624,28 @@
           "title": "Le père de Yanis",
           "explanation": "Il revient il est parti chercher du lait",
           "addedBy": "Clément",
-          "addedAt": "2026-12-10"
+          "addedAt": "2026-12-10",
+          "media": [
+            {
+              "type": "image",
+              "src": "medias/lactalisfoodservice-lait-lait-de-france-32712728.webp",
+              "caption": ""
+            }
+          ]
         },
         {
           "id": "entree-bc7c4a50",
           "title": "Linkedin Chloé",
           "explanation": "Lâche l'affaire avec des POST de merde",
           "addedBy": "Clément",
-          "addedAt": "2026-12-10"
+          "addedAt": "2026-12-10",
+          "media": [
+            {
+              "type": "image",
+              "src": "medias/capture-d-ecran-2026-12-10-221116-51e3c445.png",
+              "caption": ""
+            }
+          ]
         },
         {
           "id": "entree-ef6c2f55",
@@ -597,7 +701,14 @@
           "title": "Salvator x PerchanceAI",
           "explanation": "On espère tous qu'il ne reste aucune trace de ses requêtes... c'était terrifiant, sa mère l'aurait déshérité en voyant ça.",
           "addedBy": "Clément",
-          "addedAt": "2026-12-10"
+          "addedAt": "2026-12-10",
+          "media": [
+            {
+              "type": "image",
+              "src": "medias/s2-1-2db7ab5b.jpg",
+              "caption": ""
+            }
+          ]
         },
         {
           "id": "entree-840e5b5a",
@@ -628,7 +739,14 @@
           "title": "Etoile noire",
           "explanation": "Je sais, tu sais, on sait",
           "addedBy": "Clément",
-          "addedAt": "2026-12-10"
+          "addedAt": "2026-12-10",
+          "media": [
+            {
+              "type": "image",
+              "src": "medias/black-hole-messier-87-crop-max-res-1dbc18e1.jpg",
+              "caption": ""
+            }
+          ]
         },
         {
           "id": "entree-f8ba57b8",
@@ -642,7 +760,14 @@
           "title": "L'accent",
           "explanation": "AHHH VRRLAIIIMENTTT",
           "addedBy": "Clément",
-          "addedAt": "2026-12-10"
+          "addedAt": "2026-12-10",
+          "media": [
+            {
+              "type": "image",
+              "src": "medias/300px-savanc-48b01103.jpg",
+              "caption": ""
+            }
+          ]
         },
         {
           "id": "entree-701026a6",
@@ -656,7 +781,14 @@
           "title": "A bat les j****",
           "explanation": "Un détail de l'histoire",
           "addedBy": "Clément",
-          "addedAt": "2026-12-10"
+          "addedAt": "2026-12-10",
+          "media": [
+            {
+              "type": "image",
+              "src": "medias/hj76dph5cncavaopybzp73r6ue-5d43bc48.webp",
+              "caption": ""
+            }
+          ]
         },
         {
           "id": "entree-2b1745da",
@@ -673,6 +805,11 @@
             {
               "type": "image",
               "src": "",
+              "caption": ""
+            },
+            {
+              "type": "image",
+              "src": "medias/20250409-165908-f9a4f3de.webp",
               "caption": ""
             }
           ],
