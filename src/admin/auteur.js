@@ -35,3 +35,44 @@ export function aujourdhui(date = new Date()) {
   const jour = String(date.getDate()).padStart(2, '0');
   return `${date.getFullYear()}-${mois}-${jour}`;
 }
+
+/** Les paliers d'un fichier de contenu : grand iceberg (objet) ou événements (liste). */
+function paliersDe(contenu) {
+  if (Array.isArray(contenu)) return contenu.flatMap((e) => (Array.isArray(e?.layers) ? e.layers : []));
+  return Array.isArray(contenu?.layers) ? contenu.layers : [];
+}
+
+/**
+ * Signe les entrées ajoutées depuis `base` (la version publiée de départ) :
+ * celles qui n'ont pas encore d'auteur ou de date prennent `prenom` et la
+ * date du jour. Les entrées déjà publiées ne sont jamais touchées. Sans
+ * `base`, on ne sait pas ce qui est nouveau : rien n'est signé.
+ */
+export function signerAjouts(contenu, base, prenom, date = aujourdhui()) {
+  if (!base || !prenom) return contenu;
+
+  const connues = new Set();
+  paliersDe(base).forEach((palier) =>
+    (Array.isArray(palier?.items) ? palier.items : []).forEach((e) => e?.id && connues.add(e.id))
+  );
+
+  const signer = (palier) => {
+    if (!Array.isArray(palier?.items)) return palier;
+    return {
+      ...palier,
+      items: palier.items.map((entree) =>
+        !entree || (entree.id && connues.has(entree.id)) || (entree.addedBy && entree.addedAt)
+          ? entree
+          : { ...entree, addedBy: entree.addedBy || prenom, addedAt: entree.addedAt || date }
+      )
+    };
+  };
+
+  if (Array.isArray(contenu)) {
+    return contenu.map((evenement) =>
+      Array.isArray(evenement?.layers) ? { ...evenement, layers: evenement.layers.map(signer) } : evenement
+    );
+  }
+  if (contenu && Array.isArray(contenu.layers)) return { ...contenu, layers: contenu.layers.map(signer) };
+  return contenu;
+}

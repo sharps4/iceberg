@@ -796,3 +796,12 @@
   padding: 5px 0;
   text-align: center;
 }
+
+.adm-entree__signature {
+  margin: 6px 0 2px;
+}
+
+.adm-entree__signature strong {
+  font-weight: 600;
+  color: var(--adm-encre);
+}

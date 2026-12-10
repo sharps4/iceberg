@@ -8,21 +8,16 @@ beforeEach(() => {
   window.sessionStorage.setItem('iceberg:admin', '1'); // déjà connecté
 });
 
-test('demande le prénom avant d’ouvrir le panel', async () => {
+test('sans prénom, le panel s’ouvre et le champ en haut à droite l’attend', async () => {
   const user = userEvent.setup();
   render(<AdminPanel onFermer={() => {}} />);
 
-  expect(screen.getByRole('heading', { name: 'Qui es-tu ?' })).toBeInTheDocument();
-  const continuer = screen.getByRole('button', { name: 'Continuer' });
-  expect(continuer).toBeDisabled();
-
-  await user.type(screen.getByLabelText('Ton prénom'), '   ');
-  expect(continuer).toBeDisabled();
-
-  await user.type(screen.getByLabelText('Ton prénom'), 'Léo');
-  await user.click(continuer);
-
   expect(screen.getByRole('heading', { name: /panel d'administration/i })).toBeInTheDocument();
+  const champ = screen.getByRole('textbox', { name: /ton prénom/i });
+  expect(champ).toHaveValue('');
+  expect(champ).toHaveFocus();
+
+  await user.type(champ, 'Léo');
   expect(window.localStorage.getItem('iceberg:prenom')).toBe('Léo');
 });
 

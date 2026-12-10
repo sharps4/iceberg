@@ -7,12 +7,6 @@ import { dateLisible } from '../utils/dates';
 /** Une entrée : titre, description, images, sons, liens. */
 export default function EntreeForm({ entree, onChange, evenements, ouvert, onBascule }) {
   const majeur = (cle) => (valeur) => onChange({ ...entree, [cle]: valeur });
-  // Champ vidé : la clé disparaît, plutôt que de garder une valeur vide.
-  const facultatif = (cle) => (valeur) => {
-    const suivant = { ...entree, [cle]: valeur };
-    if (!String(valeur).trim()) delete suivant[cle];
-    onChange(suivant);
-  };
 
   const media = Array.isArray(entree.media) ? entree.media : [];
   const images = media.filter((m) => m.type === 'image');
@@ -77,21 +71,20 @@ export default function EntreeForm({ entree, onChange, evenements, ouvert, onBas
             </select>
           </Champ>
 
-          <Champ
-            label="Ajouté par"
-            aide={
-              dateLisible(entree.addedAt)
-                ? `Ajoutée le ${dateLisible(entree.addedAt)}, date mise automatiquement.`
-                : 'Rempli tout seul avec ton prénom pour les nouvelles entrées.'
-            }
-          >
-            <Texte
-              valeur={entree.addedBy}
-              onChange={facultatif('addedBy')}
-              placeholder="Personne"
-              maxLength={40}
-            />
-          </Champ>
+          {/* Rien à remplir : le prénom (en haut à droite) et la date sont mis
+              tout seuls, au plus tard à la publication. */}
+          {(entree.addedBy || dateLisible(entree.addedAt)) && (
+            <p className="adm-champ__aide adm-entree__signature">
+              Ajoutée
+              {entree.addedBy && (
+                <>
+                  {' par '}
+                  <strong>{entree.addedBy}</strong>
+                </>
+              )}
+              {dateLisible(entree.addedAt) && ` le ${dateLisible(entree.addedAt)}`}
+            </p>
+          )}
 
           <fieldset className="adm-bloc">
             <legend>Images</legend>

@@ -3,7 +3,7 @@ import './admin.css';
 import * as magasinEvenements from '../data/evenementsStore';
 import * as magasinIceberg from '../data/icebergStore';
 import { verifier, dejaConnecte, deconnecter, motDePasseSession } from './auth';
-import { lirePrenom, enregistrerPrenom, PRENOM_MAX } from './auteur';
+import { lirePrenom, enregistrerPrenom, signerAjouts, PRENOM_MAX } from './auteur';
 import publier from './publier';
 import { nouvelEvenement, problemes, problemesIceberg } from './modeles';
 import { Bouton } from './champs';
@@ -12,59 +12,11 @@ import IcebergForm from './IcebergForm';
 
 export default function AdminPanel({ onFermer }) {
   const [connecte, setConnecte] = useState(dejaConnecte);
-  const [presente, setPresente] = useState(() => Boolean(lirePrenom()));
 
   if (!connecte) {
     return <Connexion onOuvrir={() => setConnecte(true)} onFermer={onFermer} />;
   }
-  // Le prénom est obligatoire : il signe les entrées et les publications.
-  if (!presente) {
-    return <Presentation onValider={() => setPresente(true)} onFermer={onFermer} />;
-  }
   return <Console onFermer={onFermer} onDeconnecter={() => setConnecte(false)} />;
-}
-
-function Presentation({ onValider, onFermer }) {
-  const [prenom, setPrenom] = useState('');
-  const champRef = useRef(null);
-
-  useEffect(() => champRef.current?.focus(), []);
-
-  const soumettre = (event) => {
-    event.preventDefault();
-    if (!enregistrerPrenom(prenom).trim()) return;
-    onValider();
-  };
-
-  return (
-    <div className="adm adm--porte">
-      <form className="adm-porte" onSubmit={soumettre}>
-        <h2>Qui es-tu ?</h2>
-        <p className="adm-porte__texte">
-          Ton prénom signe les entrées que tu ajoutes et tes publications. Il est retenu
-          dans ce navigateur.
-        </p>
-
-        <input
-          ref={champRef}
-          className="adm-input"
-          value={prenom}
-          placeholder="Ton prénom"
-          aria-label="Ton prénom"
-          maxLength={PRENOM_MAX}
-          autoComplete="given-name"
-          onChange={(e) => setPrenom(e.target.value)}
-        />
-
-        <div className="adm-porte__actions">
-          <Bouton type="submit" variante="primaire" disabled={!prenom.trim()}>
-            Continuer
-          </Bouton>
-          <Bouton onClick={onFermer}>Retour au site</Bouton>
-        </div>
-      </form>
-    </div>
-  );
 }
 
 function Connexion({ onOuvrir, onFermer }) {
@@ -124,9 +76,16 @@ function Connexion({ onOuvrir, onFermer }) {
 function Console({ onFermer, onDeconnecter }) {
   const [onglet, setOnglet] = useState('iceberg');
   const [message, setMessage] = useState(null);
-  // Ce qui est tapé dans l'en-tête. Le prénom enregistré, lui, n'est jamais
-  // vide : un champ vidé reprend l'ancien prénom quand on le quitte.
+  // Le prénom ne se tape qu'ici, en haut à droite. Il signe les entrées
+  // publiées. Une fois donné, il ne peut plus être vidé : un champ vidé
+  // reprend l'ancien prénom quand on le quitte.
   const [saisiePrenom, setSaisiePrenom] = useState(lirePrenom);
+  const champPrenomRef = useRef(null);
+
+  // Pas encore de prénom : le curseur l'attend.
+  useEffect(() => {
+    if (!lirePrenom()) champPrenomRef.current?.focus();
+  }, []);
 
   const iceberg = magasinIceberg.useIceberg();
   const evenements = magasinEvenements.useEvenements();
@@ -160,8 +119,10 @@ function Console({ onFermer, onDeconnecter }) {
           <label className={`adm-prenom${saisiePrenom.trim() ? '' : ' est-vide'}`}>
             <span>Ton prénom</span>
             <input
+              ref={champPrenomRef}
               className="adm-input"
               value={saisiePrenom}
+              placeholder="obligatoire"
               required
               maxLength={PRENOM_MAX}
               autoComplete="given-name"
@@ -420,7 +381,9 @@ function DialoguePublication({ fichier, contenu, base, onFermer, onPublie, onFin
     const resultat = await publier({
       motDePasse,
       fichier,
-      contenu,
+      // Les entrées ajoutées depuis la dernière publication prennent ton prénom
+      // et la date du jour, si elles ne les ont pas déjà.
+      contenu: signerAjouts(contenu, base, auteur),
       base,
       auteur,
       message: note.trim() || `contenu : ${fichier} (${auteur})`
@@ -446,9 +409,11 @@ function DialoguePublication({ fichier, contenu, base, onFermer, onPublie, onFin
           Écrit <code>src/data/{fichier}</code> dans le dépôt. Vercel redéploie
           derrière, et tout le monde voit la nouvelle version.
         </p>
-        <p className="adm-dialogue__texte">
-          Publié au nom de <strong>{auteur || '?'}</strong>.
-        </p>
+        {auteur && (
+          <p className="adm-dialogue__texte">
+            Publié au nom de <strong>{auteur}</strong>.
+          </p>
+        )}
 
         <label className="adm-champ">
           <span className="adm-champ__label">Message du commit</span>
@@ -478,7 +443,9 @@ function DialoguePublication({ fichier, contenu, base, onFermer, onPublie, onFin
         </label>
 
         {!auteur && (
-          <p className="adm-dialogue__erreur">Indique ton prénom en haut du panel avant de publier.</p>
+          <p className="adm-dialogue__erreur">
+            Indique ton prénom en haut à droite du panel avant de publier.
+          </p>
         )}
         {erreur && <p className="adm-dialogue__erreur">{erreur}</p>}
 
