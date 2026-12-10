@@ -647,7 +647,9 @@
         {
           "id": "entree-701026a6",
           "title": "Calixte",
-          "explanation": "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination."
+          "explanation": "Visiblement Chloé n'aime pas son fils, le pauvre on lui souhaite de changer de prénom à ses 18 ans\n\nCalixte est un prénom épicène d'origine grecque qui signifie « le meilleur » ou « le plus beau » Pas à l'image de sa mère",
+          "addedBy": "Pitch",
+          "addedAt": "2026-12-10"
         },
         {
           "id": "entree-fb534a77",
@@ -659,12 +661,23 @@
         {
           "id": "entree-2b1745da",
           "title": "Isis",
-          "explanation": "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination."
+          "explanation": "Nico toujours à l'ouest a cru qu'il était un dieu égyptien pour appeler sa fille Isis. On lui souhaite une bonne intégration dans la société...",
+          "addedBy": "Pitch",
+          "addedAt": "2026-12-10"
         },
         {
           "id": "entree-99f46d2c",
           "title": "Le specimen",
-          "explanation": "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination."
+          "explanation": "A la base c'était un plat oublié par Matt suite à la soirée foireuse chez Léo. Ensuite c'est devenu un cordyceps comme dans the Last of Us. Chloé l'a retiré, toujours là pour gâcher le fun",
+          "media": [
+            {
+              "type": "image",
+              "src": "",
+              "caption": ""
+            }
+          ],
+          "addedBy": "Pitch",
+          "addedAt": "2026-12-10"
         },
         {
           "id": "entree-c57960de",
