@@ -29,25 +29,10 @@
         {
           "id": "entree-c8183e0f",
           "title": "300 cv de clémentine",
-          "explanation": "Le crash du jeu vidéo de 1983 causé en partie par E.T. sur Atari. Un lien s'écrit [comme ceci](https://fr.wikipedia.org/wiki/Krach_du_jeu_vidéo_de_1983), et une URL collée en clair devient cliquable aussi : https://www.atari.com",
-          "media": [
-            {
-              "type": "image",
-              "src": "medias/screenlegendaire.png",
-              "caption": "Légende de l'image"
-            },
-            {
-              "type": "audio",
-              "src": "medias/sonar.wav",
-              "title": "Ping sonar (son de démo)"
-            }
-          ],
-          "links": [
-            {
-              "label": "Un lien en pastille",
-              "url": "https://fr.wikipedia.org"
-            }
-          ]
+          "explanation": "Les SOIT DISANT 300 CV envoyé de Clémentine pour notre Sharps ",
+          "media": [],
+          "links": [],
+          "addedAt": "2026-12-10"
         },
         {
           "id": "entree-e876ec81",
