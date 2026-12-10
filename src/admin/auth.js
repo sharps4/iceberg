@@ -16,7 +16,7 @@
  *     .then(b => console.log([...new Uint8Array(b)]
  *       .map(o => o.toString(16).padStart(2, '0')).join('')));
  */
-const EMPREINTE = '0d49d45ed0a46b51229f4f93c88174b66409fe603ed8a28566a1edb26c6a7358';
+const EMPREINTE = '32b200dd02aa4b06e12de41d3a3853167cbc6ca963b723059c9d2293a642a009';
 
 const CLE_SESSION = 'iceberg:admin';
 const CLE_SECRET = 'iceberg:admin:secret';
