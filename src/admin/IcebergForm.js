@@ -1,5 +1,5 @@
 import React from 'react';
-import { Champ, Texte, Media, Liste, Bouton } from './champs';
+import { Champ, Texte, Media, Liste, Bouton, DeposeImages } from './champs';
 import {
   nouveauPalier,
   nouvelleImageSurface,
@@ -82,11 +82,11 @@ export default function IcebergForm({ iceberg, onChange, evenements }) {
             elements={surface.images}
             onChange={majSurface('images')}
             vide="Aucune image : le polaroïd ne s'affichera pas."
-            libelleAjout="Ajouter une image"
+            libelleAjout="Ajouter par lien"
             nouvel={nouvelleImageSurface}
             rendu={(image, i, modifier) => (
               <>
-                <Champ label="Fichier ou URL" aide="Un fichier posé dans public/medias/, ou un lien complet.">
+                <Champ label="Fichier ou URL" aide="Glisse une image sur ce champ, choisis-la, ou colle un lien.">
                   <Media
                     type="image"
                     valeur={image.src}
@@ -101,6 +101,9 @@ export default function IcebergForm({ iceberg, onChange, evenements }) {
                 </Champ>
               </>
             )}
+          />
+          <DeposeImages
+            onAjout={(src) => majSurface('images')([...(surface.images || []), { ...nouvelleImageSurface(), src }])}
           />
         </fieldset>
       </fieldset>

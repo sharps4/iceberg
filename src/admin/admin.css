@@ -805,3 +805,207 @@
   font-weight: 600;
   color: var(--adm-encre);
 }
+
+/* ---- Images depuis l'appareil ------------------------------------------- */
+
+.adm-icone-image {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.adm-media__ligne {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.adm-media__ligne .adm-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.adm-media__choisir {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  padding: 8px 12px;
+}
+
+.adm-media--survol {
+  outline: 2px dashed var(--adm-vif);
+  outline-offset: 5px;
+  border-radius: 10px;
+}
+
+.adm-depot-bloc {
+  margin-top: 12px;
+}
+
+.adm-depot {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 18px 16px;
+  font: inherit;
+  color: var(--adm-doux);
+  text-align: center;
+  cursor: pointer;
+  background: rgba(127, 227, 255, 0.04);
+  border: 1.5px dashed rgba(127, 227, 255, 0.35);
+  border-radius: 12px;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.adm-depot:hover,
+.adm-depot:focus-visible {
+  color: var(--adm-encre);
+  background: rgba(127, 227, 255, 0.08);
+  border-color: var(--adm-vif);
+}
+
+.adm-depot--survol {
+  color: var(--adm-encre);
+  background: rgba(127, 227, 255, 0.15);
+  border-style: solid;
+  border-color: var(--adm-vif);
+  transform: scale(1.01);
+}
+
+.adm-depot .adm-icone-image {
+  width: 28px;
+  height: 28px;
+  color: var(--adm-vif);
+}
+
+.adm-depot--envoi .adm-icone-image {
+  animation: adm-depot-pulse 1.2s ease-in-out infinite;
+}
+
+.adm-depot__texte {
+  font-size: 0.9rem;
+}
+
+.adm-depot__texte strong {
+  color: var(--adm-encre);
+}
+
+.adm-depot__aide {
+  font-size: 0.74rem;
+  color: var(--adm-faible);
+}
+
+.adm-depot__tactile {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .adm-depot__souris {
+    display: none;
+  }
+
+  .adm-depot__tactile {
+    display: inline;
+  }
+}
+
+.adm-envois {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.adm-envoi {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  font-size: 0.78rem;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--adm-bord);
+  border-radius: 8px;
+}
+
+.adm-envoi__nom {
+  max-width: 50%;
+  overflow: hidden;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.adm-envoi__etat {
+  flex: 1;
+  color: var(--adm-doux);
+}
+
+.adm-envoi--erreur {
+  background: rgba(255, 107, 129, 0.08);
+  border-color: rgba(255, 107, 129, 0.4);
+}
+
+.adm-envoi--erreur .adm-envoi__etat {
+  color: var(--adm-danger);
+}
+
+.adm-envoi__roue {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  border: 2px solid rgba(127, 227, 255, 0.25);
+  border-top-color: var(--adm-vif);
+  border-radius: 50%;
+  animation: adm-roue 0.8s linear infinite;
+}
+
+.adm-envoi__fermer {
+  margin-left: auto;
+  padding: 0 2px;
+  font-size: 1.05rem;
+  line-height: 1;
+  color: var(--adm-doux);
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+.adm-envoi__fermer:hover {
+  color: var(--adm-encre);
+}
+
+@keyframes adm-roue {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes adm-depot-pulse {
+  50% {
+    opacity: 0.4;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .adm-depot--survol {
+    transform: none;
+  }
+
+  .adm-depot--envoi .adm-icone-image {
+    animation: none;
+  }
+
+  .adm-envoi__roue {
+    animation-duration: 2.4s;
+  }
+}

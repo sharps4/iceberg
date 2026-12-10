@@ -1,4 +1,4 @@
-const crypto = require('crypto');
+const { githubJson, memeSecret } = require('./_github');
 const { fusionner, egal, completerIdentifiants } = require('./_fusion');
 const { notifier } = require('./_notification');
 const { signerEntrees } = require('./_signature');
@@ -42,12 +42,6 @@ function adresseDuSite(req) {
   return `${protocole === 'http' ? 'http' : 'https'}://${hote}`;
 }
 
-function memeSecret(a, b) {
-  const ha = crypto.createHash('sha256').update(String(a)).digest();
-  const hb = crypto.createHash('sha256').update(String(b)).digest();
-  return crypto.timingSafeEqual(ha, hb);
-}
-
 function contenuValide(fichier, contenu) {
   if (fichier === 'evenements.json') {
     return Array.isArray(contenu);
@@ -59,28 +53,6 @@ function contenuValide(fichier, contenu) {
     contenu.surface &&
     Array.isArray(contenu.layers)
   );
-}
-
-async function githubJson(url, jeton, options = {}) {
-  const reponse = await fetch(url, {
-    ...options,
-    headers: {
-      Authorization: `Bearer ${jeton}`,
-      Accept: 'application/vnd.github+json',
-      'X-GitHub-Api-Version': '2022-11-28',
-      'User-Agent': 'iceberg-la-manu',
-      ...(options.body ? { 'Content-Type': 'application/json' } : {})
-    }
-  });
-
-  const texte = await reponse.text();
-  let corps = null;
-  try {
-    corps = texte ? JSON.parse(texte) : null;
-  } catch {
-    corps = null;
-  }
-  return { statut: reponse.status, corps, texte };
 }
 
 /**

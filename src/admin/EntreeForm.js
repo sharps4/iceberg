@@ -1,5 +1,5 @@
 import React from 'react';
-import { Champ, Texte, Zone, Media, Liste, Bouton } from './champs';
+import { Champ, Texte, Zone, Media, Liste, Bouton, DeposeImages } from './champs';
 import { nouveauMedia, nouveauLien } from './modeles';
 import { entryFlags } from '../utils/media';
 import { dateLisible } from '../utils/dates';
@@ -92,11 +92,11 @@ export default function EntreeForm({ entree, onChange, evenements, ouvert, onBas
               elements={images}
               onChange={(suivantes) => remplacer(suivantes, sons)}
               vide="Aucune image."
-              libelleAjout="Ajouter une image"
+              libelleAjout="Ajouter par lien"
               nouvel={() => nouveauMedia('image')}
               rendu={(image, i, modifier) => (
                 <>
-                  <Champ label="Fichier ou URL" aide="Un fichier posé dans public/medias/, ou un lien complet.">
+                  <Champ label="Fichier ou URL" aide="Glisse une image sur ce champ, choisis-la, ou colle un lien.">
                     <Media
                       type="image"
                       valeur={image.src}
@@ -112,6 +112,7 @@ export default function EntreeForm({ entree, onChange, evenements, ouvert, onBas
                 </>
               )}
             />
+            <DeposeImages onAjout={(src) => remplacer([...images, { ...nouveauMedia('image'), src }], sons)} />
           </fieldset>
 
           <fieldset className="adm-bloc">

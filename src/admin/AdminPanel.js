@@ -87,6 +87,20 @@ function Console({ onFermer, onDeconnecter }) {
     if (!lirePrenom()) champPrenomRef.current?.focus();
   }, []);
 
+  // Une image lâchée à côté d'une zone de dépôt ne doit pas remplacer le panel
+  // par l'image ouverte dans l'onglet.
+  useEffect(() => {
+    const garder = (e) => {
+      if (Array.from(e.dataTransfer?.types || []).includes('Files')) e.preventDefault();
+    };
+    window.addEventListener('dragover', garder);
+    window.addEventListener('drop', garder);
+    return () => {
+      window.removeEventListener('dragover', garder);
+      window.removeEventListener('drop', garder);
+    };
+  }, []);
+
   const iceberg = magasinIceberg.useIceberg();
   const evenements = magasinEvenements.useEvenements();
 

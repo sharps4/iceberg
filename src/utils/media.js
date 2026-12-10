@@ -1,6 +1,15 @@
+// Images envoyées depuis le panel pendant cette visite : le site ne les sert
+// qu'après son redéploiement, d'ici là on montre la copie locale.
+const apercus = new Map();
+
+export function retenirApercu(src, url) {
+  if (typeof src === 'string' && src && typeof url === 'string' && url) apercus.set(src, url);
+}
+
 /**
  * Résout le chemin d'un média.
  *
+ *  - image envoyée depuis le panel           -> sa copie locale
  *  - URL absolue (https://…, data:, blob:)  -> telle quelle
  *  - chemin déjà résolu par un `import`     -> tel quel
  *  - nom court ('medias/rire.mp3')          -> préfixé par PUBLIC_URL,
@@ -8,6 +17,7 @@
  */
 export function assetUrl(src) {
   if (typeof src !== 'string' || src === '') return '';
+  if (apercus.has(src)) return apercus.get(src);
   if (/^(https?:)?\/\//i.test(src) || /^(data|blob):/i.test(src)) return src;
   if (src.startsWith('/') || src.startsWith('.')) return src;
   return `${process.env.PUBLIC_URL || ''}/${src.replace(/^\/+/, '')}`;
