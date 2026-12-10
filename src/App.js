@@ -12,6 +12,7 @@ import DiveOverlay from './components/DiveOverlay';
 import Modal from './components/Modal';
 import Bubbles from './components/Bubbles';
 import Nouveautes from './components/Nouveautes';
+import Recherche, { Loupe, raccourci } from './components/Recherche';
 import useDescent from './hooks/useDescent';
 import useReveal from './hooks/useReveal';
 import useDive from './hooks/useDive';
@@ -29,6 +30,7 @@ export default function App() {
   const nouveautes = useNouveautes(iceberg, evenements);
   // Les entrées ouvertes pendant cette visite.
   const [vues, setVues] = useState(() => new Set());
+  const [recherche, setRecherche] = useState(false);
 
   const evenement = view ? findEvenement(view) : null;
   const activeLayers = evenement ? evenement.layers : layers;
@@ -124,6 +126,31 @@ export default function App() {
     if (tiree) ouvrirParId(tiree.item.id);
   }, [iceberg, evenements, entry, ouvrirParId]);
 
+  // Ctrl/⌘ K ou « / » ouvrent la recherche, où qu'on soit sur le site.
+  useEffect(() => {
+    if (admin.ouvert) return undefined;
+    const surTouche = (event) => {
+      const saisie = event.target.closest?.('input, textarea, select, [contenteditable="true"]');
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        setRecherche((ouverte) => !ouverte);
+      } else if (event.key === '/' && !saisie && !event.metaKey && !event.ctrlKey) {
+        event.preventDefault();
+        setRecherche(true);
+      }
+    };
+    document.addEventListener('keydown', surTouche);
+    return () => document.removeEventListener('keydown', surTouche);
+  }, [admin.ouvert]);
+
+  const ouvrirDepuisRecherche = useCallback(
+    (id) => {
+      setRecherche(false);
+      ouvrirParId(id);
+    },
+    [ouvrirParId]
+  );
+
   const nouveautesAVoir = useMemo(
     () => nouveautes.ordre.filter((id) => !vues.has(id)),
     [nouveautes, vues]
@@ -173,6 +200,17 @@ export default function App() {
           <span className="retour__text">Retour à l&apos;iceberg</span>
         </button>
       )}
+
+      <button
+        type="button"
+        className="recherche-bouton"
+        onClick={() => setRecherche(true)}
+        aria-label={`Rechercher une entrée (${raccourci()})`}
+      >
+        <Loupe />
+        <span className="recherche-bouton__texte">Rechercher</span>
+        <kbd className="recherche-bouton__touche">{raccourci()}</kbd>
+      </button>
 
       <main className={`app__main stage ${stageClass}`} key={view || 'principal'}>
         {evenement ? (
@@ -237,6 +275,15 @@ export default function App() {
       />
 
       <Modal entry={entry} onClose={closeEntry} onDive={diveTo} onHasard={auHasard} />
+
+      {recherche && (
+        <Recherche
+          iceberg={iceberg}
+          evenements={evenements}
+          onOuvrir={ouvrirDepuisRecherche}
+          onFermer={() => setRecherche(false)}
+        />
+      )}
     </div>
   );
 }

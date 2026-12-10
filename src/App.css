@@ -2582,3 +2582,333 @@
     transition: none;
   }
 }
+
+/* --------------------------------------------------------------------------
+   Ouverture d'une fiche : la carte grandit jusqu'à devenir la fiche
+   -------------------------------------------------------------------------- */
+
+/* La barre de défilement disparaît quand une fiche s'ouvre : sans réserve de
+   place, toute la page glisserait de quelques pixels sous l'animation. */
+html {
+  scrollbar-gutter: stable;
+}
+
+.modal-fantome {
+  position: fixed;
+  z-index: 201;
+  pointer-events: none;
+  border-radius: 22px;
+  background: linear-gradient(160deg, rgba(19, 39, 60, 0.96), rgba(6, 16, 28, 0.98));
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    0 50px 90px -30px rgba(0, 0, 0, 0.9),
+    0 0 70px -28px var(--accent);
+}
+
+.card {
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.25, 1), border-color 0.35s ease,
+    box-shadow 0.35s ease, background 0.35s ease, opacity 0.3s ease;
+}
+
+.card:active {
+  transform: translateY(-2px) scale(0.97);
+  transition-duration: 0.12s;
+}
+
+/* La carte « soulevée » laisse sa place vide tant que sa fiche est ouverte. */
+.card.card--ouverte {
+  opacity: 0;
+  transition: none;
+}
+
+/* --------------------------------------------------------------------------
+   Recherche rapide
+   -------------------------------------------------------------------------- */
+
+.recherche-bouton {
+  position: fixed;
+  top: clamp(14px, 2.5vh, 26px);
+  right: clamp(14px, 2.4vw, 30px);
+  z-index: 70;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 10px 9px 14px;
+  border-radius: 99px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  background: rgba(6, 16, 28, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 16px 34px -18px #000;
+  transition: color 0.25s ease, background 0.25s ease, border-color 0.25s ease,
+    transform 0.25s ease, opacity 0.25s ease;
+}
+
+.recherche-bouton:hover,
+.recherche-bouton:focus-visible {
+  color: var(--ink);
+  background: rgba(10, 24, 40, 0.88);
+  border-color: rgba(127, 227, 255, 0.5);
+  transform: translateY(-1px);
+}
+
+.app:not([data-phase='idle']) .recherche-bouton {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.loupe {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.recherche-bouton__touche,
+.recherche__aide kbd,
+.recherche__echap {
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 500;
+  color: var(--ink-faint);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+@media (max-width: 720px) {
+  .recherche-bouton {
+    padding: 11px;
+  }
+
+  .recherche-bouton__texte,
+  .recherche-bouton__touche {
+    display: none;
+  }
+}
+
+/* La fenêtre */
+.recherche {
+  position: fixed;
+  inset: 0;
+  z-index: 250;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: clamp(12px, 12vh, 120px) 16px 16px;
+  background: rgba(1, 6, 13, 0.7);
+  backdrop-filter: blur(10px) saturate(0.85);
+  -webkit-backdrop-filter: blur(10px) saturate(0.85);
+  animation: veil 0.22s ease both;
+}
+
+.recherche__panneau {
+  display: flex;
+  flex-direction: column;
+  width: min(620px, 100%);
+  max-height: min(640px, 100%);
+  border-radius: 20px;
+  overflow: hidden;
+  background: linear-gradient(170deg, rgba(17, 36, 56, 0.97), rgba(5, 14, 25, 0.98));
+  border: 1px solid rgba(127, 227, 255, 0.22);
+  box-shadow: 0 40px 90px -30px #000, 0 0 60px -30px #7fe3ff;
+  animation: rechercheEntree 0.32s cubic-bezier(0.2, 0.8, 0.25, 1) both;
+}
+
+@keyframes rechercheEntree {
+  from {
+    opacity: 0;
+    transform: translateY(-14px) scale(0.98);
+  }
+}
+
+.recherche__champ {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 16px 16px 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+  color: #7fe3ff;
+}
+
+.recherche__champ .loupe {
+  width: 20px;
+  height: 20px;
+}
+
+.recherche__champ input {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 0;
+  border: 0;
+  outline: none;
+  background: none;
+  font: inherit;
+  /* 16 px minimum : sinon iOS zoome sur le champ. */
+  font-size: max(16px, 1.1rem);
+  color: var(--ink);
+}
+
+.recherche__champ input::placeholder {
+  color: var(--ink-faint);
+}
+
+.recherche__champ input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.recherche__echap {
+  flex: none;
+  cursor: pointer;
+}
+
+.recherche__rubrique {
+  padding: 14px 20px 2px;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.recherche__resultats {
+  margin: 0;
+  padding: 8px;
+  list-style: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.recherche__resultat {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 12px;
+  padding: 11px 14px 11px 16px;
+  border-radius: 12px;
+  cursor: pointer;
+  animation: rechercheResultat 0.28s cubic-bezier(0.2, 0.8, 0.25, 1) both;
+  animation-delay: calc(var(--i) * 18ms);
+}
+
+@keyframes rechercheResultat {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.recherche__resultat::before {
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: 12px;
+  bottom: 12px;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--accent);
+  opacity: 0;
+  transform: scaleY(0.4);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.recherche__resultat.est-actif {
+  background: color-mix(in srgb, var(--accent) 11%, transparent);
+}
+
+.recherche__resultat.est-actif::before {
+  opacity: 1;
+  transform: none;
+}
+
+.recherche__titre {
+  font-weight: 600;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.recherche__titre mark {
+  color: inherit;
+  background: none;
+  box-shadow: inset 0 -0.42em color-mix(in srgb, var(--accent) 38%, transparent);
+  border-radius: 2px;
+}
+
+.recherche__ou {
+  grid-column: 1;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  color: var(--ink-faint);
+}
+
+.recherche__entree {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  align-self: center;
+  font-size: 0.9rem;
+  color: var(--accent);
+  opacity: 0;
+  transform: translateX(-4px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.recherche__resultat.est-actif .recherche__entree {
+  opacity: 1;
+  transform: none;
+}
+
+.recherche__vide {
+  padding: 26px 20px 30px;
+  font-size: 0.92rem;
+  color: var(--ink-faint);
+  text-align: center;
+}
+
+.recherche__aide {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  padding: 10px 20px 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 0.72rem;
+  color: var(--ink-faint);
+}
+
+.recherche__echap-tactile {
+  display: none;
+}
+
+/* Sur téléphone, pas de clavier physique : pas d'aide aux touches, et
+   « Fermer » plutôt que « Échap ». */
+@media (pointer: coarse) {
+  .recherche__aide,
+  .recherche__echap-clavier {
+    display: none;
+  }
+
+  .recherche__echap-tactile {
+    display: inline;
+  }
+
+  .recherche__echap {
+    padding: 6px 10px;
+    font-size: 0.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .recherche,
+  .recherche__panneau,
+  .recherche__resultat {
+    animation: none;
+  }
+}

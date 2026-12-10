@@ -70,6 +70,7 @@ export default function LayerSection({ layer, onSelect, nouvelles }) {
                     className={`card${flags.hasEvent ? ' card--evenement' : ''}${
                       nouvelle ? ' card--nouvelle' : ''
                     }`}
+                    data-entree={item.id}
                     onClick={() => onSelect(item, layer)}
                   >
                     <span className="card__index">{String(index + 1).padStart(2, '0')}</span>

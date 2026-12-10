@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import RichText from './RichText';
 import AudioPlayer from './AudioPlayer';
 import Lightbox from './Lightbox';
@@ -8,6 +8,41 @@ import { assetUrl } from '../utils/media';
 import { findEvenement } from '../data/evenementsStore';
 import { lienVersEntree } from '../data/entrees';
 import { dateLisible } from '../utils/dates';
+
+const DOUX = 'cubic-bezier(0.2, 0.8, 0.25, 1)';
+
+function mouvementReduit() {
+  return (
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
+}
+
+/** La carte d'une entrée, si elle est à l'écran. */
+function carteVisible(id) {
+  if (!id) return null;
+  const carte = document.querySelector(`.card[data-entree="${id}"]`);
+  if (!carte) return null;
+  const r = carte.getBoundingClientRect();
+  const dedans =
+    r.width > 0 && r.bottom > 0 && r.right > 0 && r.top < window.innerHeight && r.left < window.innerWidth;
+  return dedans ? carte : null;
+}
+
+const cadre = (r) => ({ left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
+
+/**
+ * Le « fantôme » : un cadre vide qui voyage entre la carte et la fiche. Vide,
+ * il peut changer de taille sans déformer de texte.
+ */
+function creerFantome(accent) {
+  const el = document.createElement('div');
+  el.className = 'modal-fantome';
+  el.setAttribute('aria-hidden', 'true');
+  el.style.setProperty('--accent', accent);
+  document.body.appendChild(el);
+  return el;
+}
 
 /** Sur téléphone, on ouvre le menu de partage ; ailleurs, on copie le lien. */
 function partageNatif() {
@@ -22,8 +57,146 @@ function partageNatif() {
 export default function Modal({ entry, onClose, onDive, onHasard }) {
   const closeRef = useRef(null);
   const previouslyFocused = useRef(null);
+  const voileRef = useRef(null);
+  const panneauRef = useRef(null);
+  const precedente = useRef(null);
+  const fantome = useRef(null);
+  const enFermeture = useRef(false);
   const [zoomed, setZoomed] = useState(null);
   const [copie, setCopie] = useState(false);
+
+  const effacerFantome = useCallback(() => {
+    fantome.current?.remove();
+    fantome.current = null;
+  }, []);
+
+  useEffect(() => effacerFantome, [effacerFantome]);
+
+  // Ouverture : la carte cliquée grandit jusqu'à devenir la fiche. Elle reste
+  // cachée tant que la fiche est ouverte : c'est elle qu'on a « soulevée ».
+  useLayoutEffect(() => {
+    const avant = precedente.current;
+    precedente.current = entry;
+    if (!entry) {
+      effacerFantome();
+      return undefined;
+    }
+    enFermeture.current = false;
+
+    const carte = document.querySelector(`.card[data-entree="${entry.item.id}"]`);
+    carte?.classList.add('card--ouverte');
+
+    const panneau = panneauRef.current;
+    const anime = panneau && typeof panneau.animate === 'function' && !mouvementReduit();
+    const depuis = anime && !avant && carteVisible(entry.item.id);
+
+    if (anime && avant) {
+      // Une autre fiche dans la fiche déjà ouverte (hasard, recherche) : relève.
+      effacerFantome();
+      panneau.animate(
+        [
+          { opacity: 0, transform: 'translateY(12px)' },
+          { opacity: 1, transform: 'none' }
+        ],
+        { duration: 300, easing: DOUX }
+      );
+    } else if (depuis) {
+      // L'entrée CSS par défaut est coupée avant de mesurer : elle décale la
+      // fiche de quelques pixels, et le cadre viserait à côté.
+      panneau.style.animation = 'none';
+      const depart = depuis.getBoundingClientRect();
+      const arrivee = panneau.getBoundingClientRect();
+
+      const el = creerFantome(entry.layer.accent);
+      fantome.current = el;
+      el.animate(
+        [
+          { ...cadre(depart), borderRadius: '16px', opacity: 0.35 },
+          { ...cadre(arrivee), borderRadius: '22px', opacity: 1 }
+        ],
+        { duration: 460, easing: DOUX, fill: 'forwards' }
+      )
+        .finished.then(
+          () => el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, fill: 'forwards' }).finished
+        )
+        .then(() => {
+          if (fantome.current === el) effacerFantome();
+        })
+        .catch(() => {});
+
+      // Le contenu apparaît quand le cadre arrive.
+      panneau.animate([{ opacity: 0 }, { opacity: 1 }], {
+        duration: 240,
+        delay: 400,
+        easing: 'ease-out',
+        fill: 'backwards'
+      });
+    }
+
+    return () => carte?.classList.remove('card--ouverte');
+  }, [entry, effacerFantome]);
+
+  // Fermeture : le chemin inverse, la fiche redevient sa carte.
+  const fermer = useCallback(() => {
+    const panneau = panneauRef.current;
+    const voile = voileRef.current;
+    if (enFermeture.current) return;
+    if (!entry || !panneau || !voile || typeof panneau.animate !== 'function' || mouvementReduit()) {
+      onClose();
+      return;
+    }
+    enFermeture.current = true;
+    effacerFantome();
+
+    const carte = carteVisible(entry.item.id);
+    const fins = [];
+    voile.style.pointerEvents = 'none';
+    fins.push(
+      voile.animate([{ opacity: 1 }, { opacity: 0 }], {
+        duration: 320,
+        delay: 90,
+        easing: 'ease',
+        fill: 'forwards'
+      }).finished
+    );
+    fins.push(
+      panneau.animate(
+        [
+          { opacity: 1, transform: 'none' },
+          { opacity: 0, transform: carte ? 'none' : 'translateY(16px) scale(0.98)' }
+        ],
+        { duration: carte ? 150 : 240, easing: 'ease-in', fill: 'forwards' }
+      ).finished
+    );
+
+    if (carte) {
+      const depart = panneau.getBoundingClientRect();
+      const arrivee = carte.getBoundingClientRect();
+      const el = creerFantome(entry.layer.accent);
+      fantome.current = el;
+      fins.push(
+        el.animate(
+          [
+            { ...cadre(depart), borderRadius: '22px', opacity: 0, offset: 0 },
+            { ...cadre(depart), borderRadius: '22px', opacity: 1, offset: 0.2 },
+            { ...cadre(arrivee), borderRadius: '16px', opacity: 0.2, offset: 1 }
+          ],
+          { duration: 480, easing: 'cubic-bezier(0.4, 0, 0.2, 1)', fill: 'forwards' }
+        ).finished
+      );
+    }
+
+    // Onglet en arrière-plan, animation interrompue : la fiche se ferme quand
+    // même, au plus tard après 700 ms.
+    let fini = false;
+    const finir = () => {
+      if (fini) return;
+      fini = true;
+      onClose();
+    };
+    Promise.all(fins).catch(() => {}).then(finir);
+    window.setTimeout(finir, 700);
+  }, [entry, onClose, effacerFantome]);
 
   useEffect(() => {
     if (!entry) return undefined;
@@ -33,7 +206,7 @@ export default function Modal({ entry, onClose, onDive, onHasard }) {
 
     const onKeyDown = (event) => {
       // La visionneuse plein écran gère sa propre touche Échap.
-      if (event.key === 'Escape') onClose();
+      if (event.key === 'Escape') fermer();
     };
 
     const { overflow } = document.body.style;
@@ -45,7 +218,7 @@ export default function Modal({ entry, onClose, onDive, onHasard }) {
       document.body.style.overflow = overflow;
       previouslyFocused.current?.focus?.();
     };
-  }, [entry, onClose]);
+  }, [entry, fermer]);
 
   // Une nouvelle entrée referme la visionneuse restée ouverte.
   useEffect(() => {
@@ -90,14 +263,19 @@ export default function Modal({ entry, onClose, onDive, onHasard }) {
       role="dialog"
       aria-modal="true"
       aria-labelledby="modal-titre"
-      onClick={onClose}
+      onClick={fermer}
+      ref={voileRef}
       style={{ '--accent': layer.accent }}
     >
-      <div className="modal__panel" onClick={(event) => event.stopPropagation()}>
+      <div
+        className="modal__panel"
+        ref={panneauRef}
+        onClick={(event) => event.stopPropagation()}
+      >
         <button
           type="button"
           className="modal__close"
-          onClick={onClose}
+          onClick={fermer}
           ref={closeRef}
           aria-label="Fermer"
         >

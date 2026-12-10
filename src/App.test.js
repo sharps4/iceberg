@@ -133,3 +133,31 @@ test('signale les entrées apparues depuis la dernière visite', async () => {
   // Vue : le bandeau s'efface.
   expect(screen.queryByRole('status')).not.toBeInTheDocument();
 }, 15000);
+
+test('Ctrl+K ouvre la recherche, Entrée ouvre la fiche trouvée', async () => {
+  const user = userEvent.setup();
+  const item = sansMedia();
+  render(<App />);
+
+  await user.keyboard('{Control>}k{/Control}');
+  const champ = screen.getByRole('combobox', { name: /chercher une entrée/i });
+  expect(champ).toHaveFocus();
+
+  await user.type(champ, item.title);
+  expect(screen.getAllByRole('option')[0]).toHaveTextContent(item.title);
+
+  await user.keyboard('{Enter}');
+  expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
+  expect(screen.getByRole('dialog')).toHaveTextContent(item.title);
+}, 15000);
+
+test('la loupe ouvre la recherche, Échap la referme', async () => {
+  const user = userEvent.setup();
+  render(<App />);
+
+  await user.click(screen.getByRole('button', { name: /rechercher une entrée/i }));
+  expect(screen.getByRole('combobox')).toBeInTheDocument();
+
+  await user.keyboard('{Escape}');
+  expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
+}, 15000);
