@@ -6,7 +6,7 @@ const INTERVALLE = 4200;
 /** Accepte aussi bien `monImage` que `{ src, caption }`. */
 function normaliser(images) {
   return (Array.isArray(images) ? images : [images])
-    .filter(Boolean)
+    .filter((image) => (typeof image === 'string' ? image : image?.src))
     .map((image, index) => {
       const brut = typeof image === 'string' ? { src: image } : image;
       return {

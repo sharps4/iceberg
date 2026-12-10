@@ -27,13 +27,21 @@ export function assetUrl(src) {
 export const LINK_PATTERN =
   /\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)|(https?:\/\/[^\s<>"']+)/g;
 
+/**
+ * Les images (ou les sons) d'une entrée qui ont vraiment un fichier : une
+ * ligne ajoutée dans le panel puis laissée vide ne s'affiche pas.
+ */
+export function mediasDe(item, type) {
+  const media = Array.isArray(item?.media) ? item.media : [];
+  return media.filter((m) => m?.type === type && typeof m.src === 'string' && m.src.trim() !== '');
+}
+
 /** Ce que contient une entrée — sert à afficher les pastilles sur les cartes. */
 export function entryFlags(item) {
-  const media = Array.isArray(item.media) ? item.media : [];
   return {
     hasEvent: typeof item.event === 'string' && item.event !== '',
-    hasImage: media.some((m) => m.type === 'image'),
-    hasAudio: media.some((m) => m.type === 'audio'),
+    hasImage: mediasDe(item, 'image').length > 0,
+    hasAudio: mediasDe(item, 'audio').length > 0,
     hasLink:
       (Array.isArray(item.links) && item.links.length > 0) ||
       new RegExp(LINK_PATTERN.source).test(item.explanation || '')

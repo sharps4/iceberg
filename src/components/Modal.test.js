@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import Modal from './Modal';
+import { entryFlags } from '../utils/media';
 
 const layer = {
   id: 'test',
@@ -121,4 +122,20 @@ describe('partage, hasard et auteur', () => {
     expect(screen.queryByRole('button', { name: /copier le lien/i })).not.toBeInTheDocument();
     expect(screen.queryByText(/ajouté/i)).not.toBeInTheDocument();
   });
+});
+
+test('une image ou un son laissés vides dans le panel ne s’affichent pas', () => {
+  const item = {
+    title: 'Le specimen',
+    explanation: '',
+    media: [
+      { type: 'image', src: '', caption: '' },
+      { type: 'audio', src: '  ', title: '' }
+    ]
+  };
+  render(<Modal entry={{ layer, item }} onClose={() => {}} />);
+
+  expect(screen.queryByRole('button', { name: /agrandir/i })).not.toBeInTheDocument();
+  expect(document.querySelector('.preuves, .sounds')).toBeNull();
+  expect(entryFlags(item)).toMatchObject({ hasImage: false, hasAudio: false });
 });

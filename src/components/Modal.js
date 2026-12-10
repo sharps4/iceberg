@@ -4,7 +4,7 @@ import AudioPlayer from './AudioPlayer';
 import Lightbox from './Lightbox';
 import MiniBerg from './MiniBerg';
 import De from './De';
-import { assetUrl } from '../utils/media';
+import { assetUrl, mediasDe } from '../utils/media';
 import { findEvenement } from '../data/evenementsStore';
 import { lienVersEntree } from '../data/entrees';
 import { dateLisible } from '../utils/dates';
@@ -251,9 +251,8 @@ export default function Modal({ entry, onClose, onDive, onHasard }) {
       window.prompt('Copie ce lien :', url);
     }
   };
-  const media = Array.isArray(item.media) ? item.media : [];
-  const images = media.filter((m) => m.type === 'image');
-  const sounds = media.filter((m) => m.type === 'audio');
+  const images = mediasDe(item, 'image');
+  const sounds = mediasDe(item, 'audio');
   const links = Array.isArray(item.links) ? item.links : [];
   const evenement = item.event ? findEvenement(item.event) : null;
 
