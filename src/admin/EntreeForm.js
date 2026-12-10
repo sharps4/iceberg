@@ -1,5 +1,6 @@
 import React from 'react';
-import { Champ, Texte, Zone, Media, Liste, Bouton, DeposeImages } from './champs';
+import { Champ, Texte, Zone, Media, Liste, Bouton, DeposeMedias } from './champs';
+import { titreDepuisNom } from './envoiMedias';
 import { nouveauMedia, nouveauLien } from './modeles';
 import { entryFlags } from '../utils/media';
 import { dateLisible } from '../utils/dates';
@@ -112,7 +113,7 @@ export default function EntreeForm({ entree, onChange, evenements, ouvert, onBas
                 </>
               )}
             />
-            <DeposeImages onAjout={(src) => remplacer([...images, { ...nouveauMedia('image'), src }], sons)} />
+            <DeposeMedias onAjout={(src) => remplacer([...images, { ...nouveauMedia('image'), src }], sons)} />
           </fieldset>
 
           <fieldset className="adm-bloc">
@@ -121,11 +122,11 @@ export default function EntreeForm({ entree, onChange, evenements, ouvert, onBas
               elements={sons}
               onChange={(suivants) => remplacer(images, suivants)}
               vide="Aucun son."
-              libelleAjout="Ajouter un son"
+              libelleAjout="Ajouter par lien"
               nouvel={() => nouveauMedia('audio')}
               rendu={(son, i, modifier) => (
                 <>
-                  <Champ label="Fichier ou URL" aide="mp3, ogg, wav ou m4a.">
+                  <Champ label="Fichier ou URL" aide="Glisse un son sur ce champ, choisis-le, ou colle un lien.">
                     <Media
                       type="audio"
                       valeur={son.src}
@@ -138,6 +139,12 @@ export default function EntreeForm({ entree, onChange, evenements, ouvert, onBas
                   </Champ>
                 </>
               )}
+            />
+            <DeposeMedias
+              genre="audio"
+              onAjout={(src, fichier) =>
+                remplacer(images, [...sons, { ...nouveauMedia('audio'), src, title: titreDepuisNom(fichier?.name) }])
+              }
             />
           </fieldset>
 

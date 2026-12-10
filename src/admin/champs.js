@@ -1,7 +1,7 @@
 import React, { useCallback, useId, useRef, useState } from 'react';
 import { assetUrl } from '../utils/media';
 import AudioPlayer from '../components/AudioPlayer';
-import { envoyerImage, estImage } from './images';
+import { envoyerMedia, estDuGenre } from './envoiMedias';
 
 /** Étiquette + aide, autour de n'importe quel champ. */
 export function Champ({ label, aide, children, large }) {
@@ -82,43 +82,64 @@ export function Couleur({ valeur, onChange }) {
 
 let compteur = 0;
 
+// Ce qui change d'un genre de média à l'autre.
+const GENRES = {
+  image: {
+    accept: 'image/*',
+    pasLeBon: 'Ce n’est pas une image.',
+    parDefaut: 'Image',
+    souris: 'Glisse des images ici',
+    tactile: 'Ajouter des photos',
+    aide: 'Réduites et envoyées automatiquement'
+  },
+  audio: {
+    accept: 'audio/*,.mp3,.m4a,.ogg,.oga,.opus,.wav,.flac,.webm',
+    pasLeBon: 'Ce n’est pas un son.',
+    parDefaut: 'Son',
+    souris: 'Glisse des sons ici',
+    tactile: 'Ajouter des sons',
+    aide: 'mp3, m4a, ogg ou wav · 3 Mo au maximum'
+  }
+};
+
 /**
- * Envoi d'images prises sur l'appareil. `onSrc` reçoit le chemin de chaque
- * image en ligne (« medias/… »), une par une, dans l'ordre.
+ * Envoi de fichiers pris sur l'appareil (`genre` « image » ou « audio »).
+ * `onSrc(src, fichier)` reçoit le chemin de chaque fichier en ligne
+ * (« medias/… »), un par un, dans l'ordre.
  */
-function useEnvoiImages(onSrc) {
+function useEnvoiMedias(genre, onSrc) {
   // Toujours la version la plus récente du rappel : l'envoi prend quelques
-  // secondes, et l'entrée a pu changer entre-temps (texte tapé, autre image).
+  // secondes, et l'entrée a pu changer entre-temps (texte tapé, autre fichier).
   const rappel = useRef(onSrc);
   rappel.current = onSrc;
   const [envois, setEnvois] = useState([]);
 
   const envoyer = useCallback(async (fichiers) => {
     const liste = Array.from(fichiers || []);
-    const images = liste.filter(estImage);
-    const autres = liste.filter((f) => !estImage(f));
+    const bons = liste.filter((f) => estDuGenre(f, genre));
+    const autres = liste.filter((f) => !estDuGenre(f, genre));
     if (autres.length) {
       compteur += 1;
       const nom = autres.length > 1 ? `${autres.length} fichiers` : autres[0].name;
-      setEnvois((e) => [...e, { id: compteur, nom, erreur: 'Ce n’est pas une image.' }]);
+      setEnvois((e) => [...e, { id: compteur, nom, erreur: GENRES[genre].pasLeBon }]);
     }
 
-    // Une à une : chaque image est un commit, et GitHub refuse deux écritures
+    // Un à un : chaque fichier est un commit, et GitHub refuse deux écritures
     // simultanées sur la même branche.
-    for (const fichier of images) {
+    for (const fichier of bons) {
       compteur += 1;
       const id = compteur;
-      setEnvois((e) => [...e, { id, nom: fichier.name || 'Image' }]);
+      setEnvois((e) => [...e, { id, nom: fichier.name || GENRES[genre].parDefaut }]);
       // eslint-disable-next-line no-await-in-loop
-      const resultat = await envoyerImage(fichier);
+      const resultat = await envoyerMedia(fichier, genre);
       if (resultat.ok) {
         setEnvois((e) => e.filter((x) => x.id !== id));
-        rappel.current(resultat.src);
+        rappel.current(resultat.src, fichier);
       } else {
         setEnvois((e) => e.map((x) => (x.id === id ? { ...x, erreur: resultat.message } : x)));
       }
     }
-  }, []);
+  }, [genre]);
 
   const oublier = useCallback((id) => setEnvois((e) => e.filter((x) => x.id !== id)), []);
 
@@ -162,12 +183,12 @@ function useDepot(onFichiers) {
 }
 
 /** Le sélecteur de fichiers du système, caché derrière nos boutons. */
-const ChoixFichiers = React.forwardRef(function ChoixFichiers({ multiple, onFichiers }, ref) {
+const ChoixFichiers = React.forwardRef(function ChoixFichiers({ genre, multiple, onFichiers }, ref) {
   return (
     <input
       ref={ref}
       type="file"
-      accept="image/*"
+      accept={GENRES[genre].accept}
       multiple={multiple}
       hidden
       tabIndex={-1}
@@ -180,9 +201,18 @@ const ChoixFichiers = React.forwardRef(function ChoixFichiers({ multiple, onFich
   );
 });
 
-function IconeImage() {
+function IconeMedia({ genre }) {
+  if (genre === 'audio') {
+    return (
+      <svg className="adm-icone" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M9 18V6l11-2v12" />
+        <circle cx="6.5" cy="18" r="2.5" />
+        <circle cx="17.5" cy="16" r="2.5" />
+      </svg>
+    );
+  }
   return (
-    <svg className="adm-icone-image" viewBox="0 0 24 24" aria-hidden="true">
+    <svg className="adm-icone" viewBox="0 0 24 24" aria-hidden="true">
       <rect x="3" y="4" width="18" height="16" rx="3" />
       <circle cx="9" cy="10" r="2" />
       <path d="m4 18 5.5-5.5 3.5 3.5 2.5-2.5L20 18" />
@@ -216,12 +246,13 @@ function Envois({ envois, oublier }) {
 }
 
 /**
- * Grande zone où glisser une ou plusieurs images, ou qui ouvre le sélecteur
- * de fichiers (la galerie, sur téléphone). Chaque image envoyée est passée à
- * `onAjout(src)`.
+ * Grande zone où glisser une ou plusieurs images (ou sons, avec `genre`
+ * « audio »), ou qui ouvre le sélecteur de fichiers (la galerie, sur
+ * téléphone). Chaque fichier envoyé est passé à `onAjout(src, fichier)`.
  */
-export function DeposeImages({ onAjout }) {
-  const { envois, envoyer, oublier, enCours } = useEnvoiImages(onAjout);
+export function DeposeMedias({ genre = 'image', onAjout }) {
+  const textes = GENRES[genre];
+  const { envois, envoyer, oublier, enCours } = useEnvoiMedias(genre, onAjout);
   const { survol, gestionnaires } = useDepot(envoyer);
   const choix = useRef(null);
 
@@ -233,15 +264,15 @@ export function DeposeImages({ onAjout }) {
         onClick={() => choix.current?.click()}
         {...gestionnaires}
       >
-        <IconeImage />
+        <IconeMedia genre={genre} />
         <span className="adm-depot__texte">
-          <strong className="adm-depot__souris">Glisse des images ici</strong>
+          <strong className="adm-depot__souris">{textes.souris}</strong>
           <span className="adm-depot__souris"> ou clique pour les choisir</span>
-          <strong className="adm-depot__tactile">Ajouter des photos</strong>
+          <strong className="adm-depot__tactile">{textes.tactile}</strong>
         </span>
-        <span className="adm-depot__aide">Réduites et envoyées automatiquement</span>
+        <span className="adm-depot__aide">{textes.aide}</span>
       </button>
-      <ChoixFichiers ref={choix} multiple onFichiers={envoyer} />
+      <ChoixFichiers ref={choix} genre={genre} multiple onFichiers={envoyer} />
       <Envois envois={envois} oublier={oublier} />
     </div>
   );
@@ -249,38 +280,35 @@ export function DeposeImages({ onAjout }) {
 
 /**
  * Champ de chemin média, avec aperçu pour vérifier que le fichier existe.
- * Pour une image, on peut aussi la glisser sur le champ ou la choisir sur
- * l'appareil : elle remplace la précédente.
+ * On peut aussi glisser un fichier sur le champ, ou le choisir sur
+ * l'appareil : il remplace le précédent.
  */
 export function Media({ type, valeur, onChange, titre }) {
   const url = assetUrl(valeur);
   const image = type === 'image';
-  const { envois, envoyer, oublier, enCours } = useEnvoiImages(onChange);
+  const genre = image ? 'image' : 'audio';
+  const { envois, envoyer, oublier, enCours } = useEnvoiMedias(genre, (src) => onChange(src));
   const { survol, gestionnaires } = useDepot((fichiers) => envoyer(Array.from(fichiers).slice(0, 1)));
   const choix = useRef(null);
 
   return (
-    <div className={`adm-media${survol ? ' adm-media--survol' : ''}`} {...(image ? gestionnaires : {})}>
+    <div className={`adm-media${survol ? ' adm-media--survol' : ''}`} {...gestionnaires}>
       <div className="adm-media__ligne">
         <Texte
           valeur={valeur}
           onChange={onChange}
           placeholder={type === 'audio' ? 'medias/cri.mp3' : 'medias/photo.jpg'}
         />
-        {image && (
-          <>
-            <button
-              type="button"
-              className="adm-bouton adm-media__choisir"
-              onClick={() => choix.current?.click()}
-              disabled={enCours}
-            >
-              <IconeImage />
-              {enCours ? 'Envoi…' : 'Choisir'}
-            </button>
-            <ChoixFichiers ref={choix} multiple={false} onFichiers={envoyer} />
-          </>
-        )}
+        <button
+          type="button"
+          className="adm-bouton adm-media__choisir"
+          onClick={() => choix.current?.click()}
+          disabled={enCours}
+        >
+          <IconeMedia genre={genre} />
+          {enCours ? 'Envoi…' : 'Choisir'}
+        </button>
+        <ChoixFichiers ref={choix} genre={genre} multiple={false} onFichiers={envoyer} />
       </div>
       <Envois envois={envois} oublier={oublier} />
       {url && image && (

@@ -806,9 +806,9 @@
   color: var(--adm-encre);
 }
 
-/* ---- Images depuis l'appareil ------------------------------------------- */
+/* ---- Images et sons depuis l'appareil ------------------------------------ */
 
-.adm-icone-image {
+.adm-icone {
   width: 17px;
   height: 17px;
   flex: none;
@@ -880,13 +880,13 @@
   transform: scale(1.01);
 }
 
-.adm-depot .adm-icone-image {
+.adm-depot .adm-icone {
   width: 28px;
   height: 28px;
   color: var(--adm-vif);
 }
 
-.adm-depot--envoi .adm-icone-image {
+.adm-depot--envoi .adm-icone {
   animation: adm-depot-pulse 1.2s ease-in-out infinite;
 }
 
@@ -1001,7 +1001,7 @@
     transform: none;
   }
 
-  .adm-depot--envoi .adm-icone-image {
+  .adm-depot--envoi .adm-icone {
     animation: none;
   }
 

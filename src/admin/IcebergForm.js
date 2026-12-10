@@ -1,5 +1,5 @@
 import React from 'react';
-import { Champ, Texte, Media, Liste, Bouton, DeposeImages } from './champs';
+import { Champ, Texte, Media, Liste, Bouton, DeposeMedias } from './champs';
 import {
   nouveauPalier,
   nouvelleImageSurface,
@@ -102,7 +102,7 @@ export default function IcebergForm({ iceberg, onChange, evenements }) {
               </>
             )}
           />
-          <DeposeImages
+          <DeposeMedias
             onAjout={(src) => majSurface('images')([...(surface.images || []), { ...nouvelleImageSurface(), src }])}
           />
         </fieldset>

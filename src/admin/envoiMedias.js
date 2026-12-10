@@ -3,8 +3,9 @@ import { lirePrenom } from './auteur';
 import { retenirApercu } from '../utils/media';
 
 /**
- * Images prises sur l'appareil : réduites dans le navigateur, puis déposées
- * dans public/medias/ du dépôt par api/media.js.
+ * Images et sons pris sur l'appareil, déposés dans public/medias/ du dépôt
+ * par api/media.js. Les images sont d'abord réduites dans le navigateur ; les
+ * sons partent tels quels (le navigateur ne sait pas les compresser).
  */
 
 // Assez pour la grande vue d'une fiche, sans envoyer une photo de 12 Mpx.
@@ -17,9 +18,18 @@ export const TAILLE_MAX = 3 * 1024 * 1024;
 
 const RECOMPRESSABLES = ['image/jpeg', 'image/png', 'image/webp'];
 
-export function estImage(fichier) {
-  return Boolean(fichier) && typeof fichier.type === 'string' && fichier.type.startsWith('image/');
+// Certains systèmes ne donnent pas de type aux .opus ou .m4a : on regarde aussi le nom.
+const EXTENSIONS_SON = /\.(mp3|m4a|ogg|oga|opus|wav|flac|webm)$/i;
+
+/** Vrai si le fichier semble être du genre voulu : « image » ou « audio ». */
+export function estDuGenre(fichier, genre) {
+  if (!fichier) return false;
+  const type = typeof fichier.type === 'string' ? fichier.type : '';
+  if (type.startsWith(`${genre}/`)) return true;
+  return genre === 'audio' && !type.startsWith('image/') && EXTENSIONS_SON.test(fichier.name || '');
 }
+
+export const estImage = (fichier) => estDuGenre(fichier, 'image');
 
 function enMo(octets) {
   return `${(octets / 1024 / 1024).toFixed(1).replace('.', ',')} Mo`;
@@ -107,6 +117,14 @@ export async function preparerImage(fichier) {
   return choisi;
 }
 
+/** Un son part tel quel : on vérifie seulement qu'il passe la limite. */
+export function preparerSon(fichier) {
+  if (fichier.size > TAILLE_MAX) {
+    throw new Error(`Son trop lourd (${enMo(fichier.size)}, 3 Mo au maximum) : exporte-le en mp3.`);
+  }
+  return fichier;
+}
+
 function enBase64(blob) {
   return new Promise((resoudre, rejeter) => {
     const lecteur = new FileReader();
@@ -117,22 +135,23 @@ function enBase64(blob) {
 }
 
 /**
- * Prépare et envoie une image. Renvoie `{ ok, src }` (« medias/… », à mettre
- * dans le champ) ou `{ ok: false, message }` — jamais d'exception.
+ * Prépare et envoie une image (`genre` « image ») ou un son (« audio »).
+ * Renvoie `{ ok, src }` (« medias/… », à mettre dans le champ) ou
+ * `{ ok: false, message }` — jamais d'exception.
  */
-export async function envoyerImage(fichier) {
+export async function envoyerMedia(fichier, genre = 'image') {
   const motDePasse = motDePasseSession();
   if (!motDePasse) {
-    return { ok: false, message: 'Reconnecte-toi au panel pour envoyer des images.' };
+    return { ok: false, message: 'Reconnecte-toi au panel pour envoyer des fichiers.' };
   }
 
   let pret;
   let donnees;
   try {
-    pret = await preparerImage(fichier);
+    pret = genre === 'audio' ? preparerSon(fichier) : await preparerImage(fichier);
     donnees = await enBase64(pret);
   } catch (erreur) {
-    return { ok: false, message: erreur.message || 'Image illisible.' };
+    return { ok: false, message: erreur.message || 'Fichier illisible.' };
   }
 
   let reponse;
@@ -140,7 +159,7 @@ export async function envoyerImage(fichier) {
     reponse = await fetch('/api/media', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ motDePasse, nom: fichier.name, donnees, auteur: lirePrenom() })
+      body: JSON.stringify({ motDePasse, nom: fichier.name, genre, donnees, auteur: lirePrenom() })
     });
   } catch {
     return { ok: false, message: 'Serveur injoignable. Vérifie ta connexion.' };
@@ -155,7 +174,7 @@ export async function envoyerImage(fichier) {
 
   // En local, `npm start` répond la page d'accueil à toute URL inconnue.
   if (!corps) {
-    return { ok: false, message: "L'envoi d'images ne marche que sur le site déployé." };
+    return { ok: false, message: "L'envoi de fichiers ne marche que sur le site déployé." };
   }
   if (!reponse.ok || !corps.src) {
     return { ok: false, message: corps.erreur || `Échec de l'envoi (${reponse.status}).` };
@@ -165,4 +184,16 @@ export async function envoyerImage(fichier) {
   // l'aperçu (panel et site) montre la copie locale.
   if (typeof URL.createObjectURL === 'function') retenirApercu(corps.src, URL.createObjectURL(pret));
   return { ok: true, src: corps.src };
+}
+
+export const envoyerImage = (fichier) => envoyerMedia(fichier, 'image');
+
+/** « cri_de-nico.mp3 » → « Cri de nico » : un titre de départ pour un son. */
+export function titreDepuisNom(nom) {
+  const titre = String(nom || '')
+    .replace(/\.[a-z0-9]{1,5}$/i, '')
+    .replace(/[_-]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return titre ? titre.charAt(0).toUpperCase() + titre.slice(1) : '';
 }

@@ -6,29 +6,30 @@ Le contenu de ce dossier est copié tel quel dans le build.
 
 ## Ajouter un média
 
-**Une image** : dans le panel d'administration (ajoute `#admin` à l'URL du
-site), glisse-la sur la zone « Glisse des images ici » d'une entrée ou du
-carrousel, ou clique dessus pour la choisir sur l'appareil (la galerie, sur
-téléphone). Tu peux aussi la glisser sur un champ d'image existant, ou cliquer
-sur « Choisir » à côté de lui, pour la remplacer.
+Dans le panel d'administration (ajoute `#admin` à l'URL du site) :
 
-Elle est réduite à 1600 px de côté et compressée dans le navigateur, puis
-déposée ici par le serveur (`api/media.js`), sous un nom du genre
-`medias/photo-de-leo-3f2a9c1b.webp`. Elle est en ligne au déploiement
-suivant, environ une minute après ; l'aperçu, lui, s'affiche tout de suite.
-Pense ensuite à publier l'entrée qui s'en sert.
+- **Une image** : glisse-la sur la zone « Glisse des images ici » d'une entrée
+  ou du carrousel, ou clique dessus pour la choisir sur l'appareil (la
+  galerie, sur téléphone).
+- **Un son** : pareil, sur la zone « Glisse des sons ici » d'une entrée. Son
+  titre est prérempli d'après le nom du fichier : pense à le relire.
+- Pour **remplacer** une image ou un son, glisse le nouveau fichier sur son
+  champ, ou clique sur « Choisir » à côté.
 
-**Un son**, ou une image ajoutée à la main :
+Le fichier est déposé ici par le serveur (`api/media.js`), sous un nom du
+genre `medias/photo-de-leo-3f2a9c1b.webp`. Les images sont d'abord réduites
+à 1600 px de côté et compressées dans le navigateur ; les sons partent tels
+quels (3 Mo au maximum, soit environ 3 minutes de mp3). Le fichier est en
+ligne au déploiement suivant, environ une minute après ; l'aperçu, lui,
+s'affiche tout de suite. Pense ensuite à publier l'entrée qui s'en sert.
 
-1. Dépose le fichier ici (compressé, voir plus bas).
-2. Ouvre le panel d'administration.
-3. Colle le chemin court dans le champ voulu : `medias/ton-fichier.jpg`.
-
-Un aperçu s'affiche immédiatement sous le champ — image ou lecteur audio. S'il
-reste vide, c'est que le chemin est faux.
+À la main, sans le panel : dépose le fichier ici (compressé, voir plus bas),
+puis colle son chemin court dans le champ voulu : `medias/ton-fichier.jpg`.
+Un aperçu s'affiche sous le champ — image ou lecteur audio. S'il reste vide,
+c'est que le chemin est faux.
 
 Tu peux aussi coller une **URL complète** (`https://…`) si le fichier est
-hébergé ailleurs — pratique pour ajouter quelque chose sans toucher au dépôt.
+hébergé ailleurs.
 
 ## Écrire les chemins à la main
 

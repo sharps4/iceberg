@@ -1,19 +1,22 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { DeposeImages, Media } from './champs';
-import { envoyerImage, preparerImage } from './images';
+import { DeposeMedias, Media } from './champs';
+import { envoyerImage, envoyerMedia, preparerImage, estDuGenre, titreDepuisNom } from './envoiMedias';
 import { assetUrl } from '../utils/media';
 
 // Les GIF partent tels quels : pas besoin de canvas, absent de jsdom.
 const OCTETS_GIF = new Uint8Array([0x47, 0x49, 0x46, 0x38, 0x39, 0x61, 1, 0, 1, 0]);
 const gif = (nom = 'chat.gif') => new File([OCTETS_GIF], nom, { type: 'image/gif' });
+const OCTETS_MP3 = new Uint8Array([0x49, 0x44, 0x33, 4, 0, 0, 0, 0, 0, 0]);
+const mp3 = (nom = 'cri.mp3', type = 'audio/mpeg') => new File([OCTETS_MP3], nom, { type });
 
 function serveurQuiAccepte() {
   let n = 0;
   return jest.spyOn(global, 'fetch').mockImplementation((url, options) => {
     n += 1;
     const { nom } = JSON.parse(options.body);
-    const src = `medias/${nom.replace(/\.gif$/, '')}-${n}.gif`;
+    const [, base, ext] = nom.match(/^(.*)\.([a-z0-9]+)$/i);
+    const src = `medias/${base}-${n}.${ext}`;
     return Promise.resolve({ ok: true, status: 200, text: () => Promise.resolve(JSON.stringify({ ok: true, src })) });
   });
 }
@@ -75,7 +78,7 @@ test('refuse les SVG et les GIF trop lourds avant tout envoi', async () => {
 test('glisser plusieurs images dans la zone les ajoute une à une', async () => {
   serveurQuiAccepte();
   const ajoutees = [];
-  render(<DeposeImages onAjout={(src) => ajoutees.push(src)} />);
+  render(<DeposeMedias onAjout={(src) => ajoutees.push(src)} />);
 
   deposer(screen.getByRole('button', { name: /glisse des images ici/i }), [gif('a.gif'), gif('b.gif')]);
 
@@ -85,7 +88,7 @@ test('glisser plusieurs images dans la zone les ajoute une à une', async () => 
 
 test('un fichier qui n’est pas une image est signalé, sans envoi', async () => {
   const fetchMock = jest.spyOn(global, 'fetch');
-  render(<DeposeImages onAjout={() => {}} />);
+  render(<DeposeMedias onAjout={() => {}} />);
 
   deposer(screen.getByRole('button', { name: /glisse des images ici/i }), [
     new File(['x'], 'notes.txt', { type: 'text/plain' })
@@ -107,7 +110,58 @@ test('« Choisir » remplace l’image d’un champ par celle prise sur l’appa
   await waitFor(() => expect(onChange).toHaveBeenCalledWith('medias/nouvelle-1.gif'));
 });
 
-test('un champ de son ne propose pas de choisir une image', () => {
-  render(<Media type="audio" valeur="" onChange={() => {}} />);
-  expect(screen.queryByRole('button', { name: /choisir/i })).not.toBeInTheDocument();
+test('envoie un son tel quel, en disant au serveur que c’est un son', async () => {
+  const fetchMock = serveurQuiAccepte();
+
+  expect(await envoyerMedia(mp3(), 'audio')).toEqual({ ok: true, src: 'medias/cri-1.mp3' });
+  const corps = JSON.parse(fetchMock.mock.calls[0][1].body);
+  expect(corps.genre).toBe('audio');
+  expect(Buffer.from(corps.donnees, 'base64')).toEqual(Buffer.from(OCTETS_MP3));
+});
+
+test('refuse un son trop lourd avant tout envoi', async () => {
+  const fetchMock = jest.spyOn(global, 'fetch');
+  const lourd = new File([new Uint8Array(3.5 * 1024 * 1024)], 'long.wav', { type: 'audio/wav' });
+
+  const resultat = await envoyerMedia(lourd, 'audio');
+
+  expect(resultat).toEqual({ ok: false, message: expect.stringMatching(/son trop lourd.*mp3/i) });
+  expect(fetchMock).not.toHaveBeenCalled();
+});
+
+test('reconnaît un son même sans type, à son extension', () => {
+  expect(estDuGenre(mp3('memo.opus', ''), 'audio')).toBe(true);
+  expect(estDuGenre(mp3('cri.mp3'), 'audio')).toBe(true);
+  expect(estDuGenre(gif(), 'audio')).toBe(false);
+  expect(estDuGenre(mp3('cri.mp3'), 'image')).toBe(false);
+});
+
+test('glisser des sons dans leur zone les ajoute avec un titre tiré du nom', async () => {
+  serveurQuiAccepte();
+  const ajouts = [];
+  render(<DeposeMedias genre="audio" onAjout={(src, fichier) => ajouts.push([src, titreDepuisNom(fichier.name)])} />);
+
+  deposer(screen.getByRole('button', { name: /glisse des sons ici/i }), [mp3('cri_de-nico.mp3'), gif('a.gif')]);
+
+  await waitFor(() => expect(ajouts).toEqual([['medias/cri_de-nico-1.mp3', 'Cri de nico']]));
+  expect(screen.getByText('Ce n’est pas un son.')).toBeInTheDocument();
+});
+
+test('« Choisir » remplace aussi le son d’un champ', async () => {
+  serveurQuiAccepte();
+  const user = userEvent.setup();
+  const onChange = jest.fn();
+  const { container } = render(<Media type="audio" valeur="" onChange={onChange} />);
+
+  const choix = container.querySelector('input[type="file"]');
+  expect(choix).toHaveAttribute('accept', expect.stringContaining('audio/*'));
+  await user.upload(choix, mp3('nouveau.mp3'));
+
+  await waitFor(() => expect(onChange).toHaveBeenCalledWith('medias/nouveau-1.mp3'));
+});
+
+test('un titre de son se déduit proprement du nom du fichier', () => {
+  expect(titreDepuisNom('cri_de-nico.mp3')).toBe('Cri de nico');
+  expect(titreDepuisNom('Enregistrement  12.m4a')).toBe('Enregistrement 12');
+  expect(titreDepuisNom('')).toBe('');
 });
