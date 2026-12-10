@@ -5,41 +5,71 @@ import { useSyncExternalStore } from 'react';
  *
  * Le site est statique : il n'y a pas de serveur pour enregistrer quoi que ce
  * soit. Le panel d'administration écrit donc dans le `localStorage` du
- * navigateur — ce qui reste **local à la machine qui édite**. Pour publier, on
- * exporte le JSON et on remplace le fichier correspondant dans le dépôt : le
- * déploiement se déclenche au prochain push.
+ * navigateur — ce qui reste **local à la machine qui édite**, jusqu'à ce qu'on
+ * clique sur « Publier en ligne ».
+ *
+ * Avec le brouillon, on garde sa **base** : la version du site sur laquelle il
+ * a été commencé. À la publication, le serveur compare les deux pour n'envoyer
+ * en ligne que ce qui a vraiment été modifié, sans écraser ce que d'autres ont
+ * publié entre-temps (voir api/_fusion.js).
  */
+
+function egal(a, b) {
+  return JSON.stringify(a) === JSON.stringify(b);
+}
+
 export default function creerMagasin(cle, parDefaut) {
+  const cleBase = `${cle}:base`;
   const abonnes = new Set();
-  let courant = charger();
 
-  function charger() {
+  function bonGenre(valeur) {
+    return Array.isArray(parDefaut)
+      ? Array.isArray(valeur)
+      : Boolean(valeur) && typeof valeur === 'object' && !Array.isArray(valeur);
+  }
+
+  function oublier() {
     try {
-      const brut = window.localStorage.getItem(cle);
-      if (!brut) return parDefaut;
-
-      // Après une publication et son redéploiement, le brouillon local est
-      // devenu identique au contenu livré : il n'a plus lieu d'être.
-      if (brut.trim() === JSON.stringify(parDefaut)) {
-        window.localStorage.removeItem(cle);
-        return parDefaut;
-      }
-
-      const parse = JSON.parse(brut);
-      // Un contenu du bon genre, sinon on ignore : mieux vaut le site livré
-      // qu'une page blanche à cause d'un stockage abîmé.
-      if (Array.isArray(parDefaut) ? Array.isArray(parse) : parse && typeof parse === 'object') {
-        return parse;
-      }
-      return parDefaut;
+      window.localStorage.removeItem(cle);
+      window.localStorage.removeItem(cleBase);
     } catch {
-      return parDefaut;
+      /* rien à faire */
     }
   }
 
-  function estParDefaut(valeur) {
-    return JSON.stringify(valeur) === JSON.stringify(parDefaut);
+  function lire(nom) {
+    const brut = window.localStorage.getItem(nom);
+    if (!brut) return undefined;
+    const parse = JSON.parse(brut);
+    return bonGenre(parse) ? parse : undefined;
   }
+
+  function charger() {
+    try {
+      const brouillon = lire(cle);
+      if (brouillon === undefined) {
+        oublier();
+        return { courant: parDefaut, base: parDefaut };
+      }
+
+      // Un brouillon d'avant cette version n'a pas de base : on suppose qu'il
+      // part de la version livrée.
+      const base = lire(cleBase) ?? parDefaut;
+
+      // Plus rien de modifié par rapport à sa base (ou au site livré) : le
+      // brouillon n'a plus lieu d'être — c'est le cas après une publication.
+      if (egal(brouillon, base) || egal(brouillon, parDefaut)) {
+        oublier();
+        return { courant: parDefaut, base: parDefaut };
+      }
+      return { courant: brouillon, base };
+    } catch {
+      // Stockage abîmé : mieux vaut le site livré qu'une page blanche.
+      return { courant: parDefaut, base: parDefaut };
+    }
+  }
+
+  let { courant, base } = charger();
 
   function diffuser() {
     abonnes.forEach((fn) => fn());
@@ -47,6 +77,10 @@ export default function creerMagasin(cle, parDefaut) {
 
   function get() {
     return courant;
+  }
+
+  function getBase() {
+    return base;
   }
 
   function subscribe(fn) {
@@ -59,8 +93,12 @@ export default function creerMagasin(cle, parDefaut) {
     courant = valeur;
     let erreur = null;
     try {
-      if (estParDefaut(valeur)) window.localStorage.removeItem(cle);
-      else window.localStorage.setItem(cle, JSON.stringify(valeur));
+      if (egal(valeur, base)) {
+        oublier();
+      } else {
+        window.localStorage.setItem(cle, JSON.stringify(valeur));
+        window.localStorage.setItem(cleBase, JSON.stringify(base));
+      }
     } catch (e) {
       erreur = e instanceof Error ? e.message : 'écriture impossible';
     }
@@ -71,22 +109,40 @@ export default function creerMagasin(cle, parDefaut) {
   /** Revient au contenu livré avec le site. */
   function reinitialiser() {
     courant = parDefaut;
-    try {
-      window.localStorage.removeItem(cle);
-    } catch {
-      /* rien à faire */
-    }
+    base = parDefaut;
+    oublier();
+    diffuser();
+  }
+
+  /**
+   * Après une publication réussie : on affiche la version en ligne (avec ce
+   * que d'autres ont pu publier entre-temps) et le brouillon disparaît.
+   */
+  function apresPublication(publie) {
+    if (!bonGenre(publie)) return;
+    courant = publie;
+    base = publie;
+    oublier();
     diffuser();
   }
 
   /** Vrai si des modifications locales attendent d'être publiées. */
   function aDesModificationsLocales() {
-    return !estParDefaut(courant);
+    return !egal(courant, base);
   }
 
   function useValeur() {
     return useSyncExternalStore(subscribe, get, () => parDefaut);
   }
 
-  return { get, set, subscribe, reinitialiser, aDesModificationsLocales, useValeur };
+  return {
+    get,
+    getBase,
+    set,
+    subscribe,
+    reinitialiser,
+    apresPublication,
+    aDesModificationsLocales,
+    useValeur
+  };
 }

@@ -1,4 +1,5 @@
 const crypto = require('crypto');
+const { fusionner, egal, completerIdentifiants } = require('./_fusion');
 
 /**
  * Fonction serverless Vercel : écrit un fichier de contenu dans le dépôt
@@ -20,6 +21,9 @@ const crypto = require('crypto');
 
 const FICHIERS_AUTORISES = ['iceberg.json', 'evenements.json'];
 const TAILLE_MAX = 2 * 1024 * 1024;
+// Si quelqu'un publie pile entre notre lecture et notre écriture, GitHub
+// refuse l'écriture : on relit, on refusionne et on réessaie.
+const ESSAIS_MAX = 3;
 
 function memeSecret(a, b) {
   const ha = crypto.createHash('sha256').update(String(a)).digest();
@@ -62,6 +66,51 @@ async function githubJson(url, jeton, options = {}) {
   return { statut: reponse.status, corps, texte };
 }
 
+/**
+ * Lit le fichier de contenu tel qu'il est sur GitHub : son sha (exigé pour
+ * l'écraser) et son contenu décodé. Renvoie `{ erreur, statut }` en cas d'échec.
+ */
+async function lireFichier(depot, chemin, branche, jeton) {
+  const url = `https://api.github.com/repos/${depot}/contents/${chemin}?ref=${encodeURIComponent(branche)}`;
+  const lu = await githubJson(url, jeton);
+
+  if (lu.statut === 404) {
+    return { statut: 404, erreur: `${chemin} est introuvable sur la branche ${branche}.` };
+  }
+  if (lu.statut === 401 || lu.statut === 403) {
+    return {
+      statut: 502,
+      erreur: "GITHUB_TOKEN refusé : vérifie qu'il a le droit d'écrire dans le dépôt."
+    };
+  }
+  if (lu.statut >= 400 || !lu.corps?.sha) {
+    return { statut: 502, erreur: `GitHub a répondu ${lu.statut} à la lecture du fichier.` };
+  }
+
+  // Au-delà de 1 Mo, l'API « contents » ne renvoie pas le contenu : on passe
+  // par le blob, qui n'a pas cette limite.
+  let base64 = lu.corps.content;
+  if (!base64) {
+    const blob = await githubJson(
+      `https://api.github.com/repos/${depot}/git/blobs/${lu.corps.sha}`,
+      jeton
+    );
+    if (blob.statut >= 400 || typeof blob.corps?.content !== 'string') {
+      return { statut: 502, erreur: `GitHub a répondu ${blob.statut} à la lecture du fichier.` };
+    }
+    base64 = blob.corps.content;
+  }
+
+  let donnees;
+  try {
+    const texte = Buffer.from(base64, 'base64').toString('utf8').replace(/^﻿/, '');
+    donnees = JSON.parse(texte);
+  } catch {
+    donnees = undefined;
+  }
+  return { sha: lu.corps.sha, donnees };
+}
+
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
@@ -83,7 +132,7 @@ module.exports = async function handler(req, res) {
     });
   }
 
-  const { motDePasse, fichier, contenu, message } = req.body || {};
+  const { motDePasse, fichier, contenu, base, message } = req.body || {};
 
   if (typeof motDePasse !== 'string' || !motDePasse || !memeSecret(motDePasse, ADMIN_PASSWORD)) {
     return res.status(401).json({ erreur: 'Mot de passe refusé par le serveur.' });
@@ -97,66 +146,87 @@ module.exports = async function handler(req, res) {
     return res.status(400).json({ erreur: `Le contenu envoyé n'a pas la forme d'un ${fichier}.` });
   }
 
-  // Même sérialisation que le bouton « Exporter » : le fichier reste stable
-  // d'une publication à l'autre, donc les diffs restent lisibles.
-  const texte = `${JSON.stringify(contenu, null, 2)}\n`;
-  if (Buffer.byteLength(texte, 'utf8') > TAILLE_MAX) {
-    return res.status(413).json({ erreur: 'Contenu trop volumineux.' });
+  // `base` : la version du site sur laquelle le brouillon a été commencé. Avec
+  // elle, on ne publie que ce que le brouillon a changé, par-dessus la version
+  // en ligne. Sans elle (ancienne version du panel), le brouillon remplace tout.
+  const avecBase = base !== undefined && base !== null;
+  if (avecBase && !contenuValide(fichier, base)) {
+    return res.status(400).json({
+      erreur: `La version de départ envoyée n'a pas la forme d'un ${fichier}.`
+    });
   }
 
   const chemin = `src/data/${fichier}`;
-  const url = `https://api.github.com/repos/${GITHUB_REPO}/contents/${chemin}`;
 
   try {
-    // Le sha du fichier actuel : GitHub refuse d'écraser sans lui, ce qui évite
-    // d'écraser une publication faite entre-temps par quelqu'un d'autre.
-    const actuel = await githubJson(`${url}?ref=${encodeURIComponent(branche)}`, GITHUB_TOKEN);
+    for (let essai = 1; essai <= ESSAIS_MAX; essai += 1) {
+      const actuel = await lireFichier(GITHUB_REPO, chemin, branche, GITHUB_TOKEN);
+      if (actuel.erreur) return res.status(actuel.statut).json({ erreur: actuel.erreur });
 
-    if (actuel.statut === 404) {
-      return res.status(404).json({
-        erreur: `${chemin} est introuvable sur la branche ${branche}.`
-      });
-    }
-    if (actuel.statut === 401 || actuel.statut === 403) {
-      return res.status(502).json({
-        erreur: "GITHUB_TOKEN refusé : vérifie qu'il a le droit d'écrire dans le dépôt."
-      });
-    }
-    if (actuel.statut >= 400) {
-      return res.status(502).json({
-        erreur: `GitHub a répondu ${actuel.statut} à la lecture du fichier.`
-      });
-    }
-
-    const ecriture = await githubJson(url, GITHUB_TOKEN, {
-      method: 'PUT',
-      body: JSON.stringify({
-        message: (typeof message === 'string' && message.trim()) || `contenu : ${fichier}`,
-        content: Buffer.from(texte, 'utf8').toString('base64'),
-        sha: actuel.corps.sha,
-        branch: branche
-      })
-    });
-
-    if (ecriture.statut === 409) {
-      return res.status(409).json({
-        erreur: 'Quelqu’un a publié entre-temps. Recharge la page et recommence.'
-      });
-    }
-    if (ecriture.statut >= 400) {
-      const detail = ecriture.corps?.message || `statut ${ecriture.statut}`;
-      return res.status(502).json({ erreur: `GitHub a refusé l'écriture : ${detail}` });
-    }
-
-    const identique = ecriture.corps?.content?.sha === actuel.corps.sha;
-
-    return res.status(200).json({
-      ok: true,
-      identique,
-      commit: {
-        sha: ecriture.corps?.commit?.sha?.slice(0, 7) || null,
-        url: ecriture.corps?.commit?.html_url || null
+      const enLigneLisible = contenuValide(fichier, actuel.donnees);
+      if (avecBase && !enLigneLisible) {
+        return res.status(502).json({
+          erreur: `${chemin} n'est pas un JSON valide sur GitHub : impossible d'y ajouter tes modifications.`
+        });
       }
+
+      const fusionne = avecBase ? fusionner(base, contenu, actuel.donnees) : contenu;
+      const final = completerIdentifiants(fusionne);
+
+      if (!contenuValide(fichier, final)) {
+        return res.status(500).json({ erreur: 'La fusion a produit un contenu invalide. Rien n’a été publié.' });
+      }
+
+      // Même sérialisation que le bouton « Exporter » : le fichier reste stable
+      // d'une publication à l'autre, donc les diffs restent lisibles.
+      const texte = `${JSON.stringify(final, null, 2)}\n`;
+      if (Buffer.byteLength(texte, 'utf8') > TAILLE_MAX) {
+        return res.status(413).json({ erreur: 'Contenu trop volumineux.' });
+      }
+
+      // Des modifications publiées entre-temps par quelqu'un d'autre ont été gardées ?
+      const fusion = avecBase && !egal(fusionne, contenu);
+
+      if (enLigneLisible && egal(final, actuel.donnees)) {
+        return res.status(200).json({ ok: true, identique: true, fusion, contenu: final, commit: null });
+      }
+
+      const ecriture = await githubJson(
+        `https://api.github.com/repos/${GITHUB_REPO}/contents/${chemin}`,
+        GITHUB_TOKEN,
+        {
+          method: 'PUT',
+          body: JSON.stringify({
+            message: (typeof message === 'string' && message.trim()) || `contenu : ${fichier}`,
+            content: Buffer.from(texte, 'utf8').toString('base64'),
+            sha: actuel.sha,
+            branch: branche
+          })
+        }
+      );
+
+      // Quelqu'un a publié entre notre lecture et notre écriture : on recommence.
+      if (ecriture.statut === 409) continue;
+
+      if (ecriture.statut >= 400) {
+        const detail = ecriture.corps?.message || `statut ${ecriture.statut}`;
+        return res.status(502).json({ erreur: `GitHub a refusé l'écriture : ${detail}` });
+      }
+
+      return res.status(200).json({
+        ok: true,
+        identique: false,
+        fusion,
+        contenu: final,
+        commit: {
+          sha: ecriture.corps?.commit?.sha?.slice(0, 7) || null,
+          url: ecriture.corps?.commit?.html_url || null
+        }
+      });
+    }
+
+    return res.status(409).json({
+      erreur: 'Trop de publications au même moment. Réessaie dans quelques secondes.'
     });
   } catch (erreur) {
     return res.status(502).json({

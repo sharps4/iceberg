@@ -10,8 +10,24 @@ export function slug(texte) {
     .slice(0, 40);
 }
 
+/**
+ * Identifiant d'une entrée : invisible sur le site, il permet de la suivre
+ * d'une publication à l'autre quand plusieurs personnes éditent en parallèle.
+ */
+export function nouvelIdentifiantEntree() {
+  const octets = new Uint8Array(4);
+  if (typeof window !== 'undefined' && window.crypto?.getRandomValues) {
+    window.crypto.getRandomValues(octets);
+  } else {
+    octets.forEach((_, i) => {
+      octets[i] = Math.floor(Math.random() * 256);
+    });
+  }
+  return `entree-${[...octets].map((o) => o.toString(16).padStart(2, '0')).join('')}`;
+}
+
 export function nouvelleEntree() {
-  return { title: 'Nouvelle entrée', explanation: '' };
+  return { id: nouvelIdentifiantEntree(), title: 'Nouvelle entrée', explanation: '' };
 }
 
 export function nouveauPalier(rang = 0) {

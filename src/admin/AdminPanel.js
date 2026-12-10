@@ -153,6 +153,8 @@ function Console({ onFermer, onDeconnecter }) {
         modifie={modifie}
         bloquants={surIceberg ? erreursIceberg : evenementsCasses}
         onReinitialiser={magasin.reinitialiser}
+        base={magasin.getBase()}
+        onPublie={magasin.apresPublication}
         onImporter={(valeur) => signaler(magasin.set(valeur))}
         message={message}
         setMessage={setMessage}
@@ -180,6 +182,8 @@ function Publication({
   modifie,
   bloquants,
   onReinitialiser,
+  base,
+  onPublie,
   onImporter,
   message,
   setMessage,
@@ -248,8 +252,8 @@ function Publication({
         {modifie ? (
           <>
             <strong>Modifications non publiées.</strong> Elles ne vivent que dans ce
-            navigateur : personne d&apos;autre ne les voit. Pour publier, exporte le fichier
-            et remplace <code>src/data/{fichier}</code> dans le dépôt.
+            navigateur : personne d&apos;autre ne les voit. « Publier en ligne » n&apos;enverra
+            que ce que tu as changé : ce que d&apos;autres publient entre-temps reste en place.
           </>
         ) : (
           <>
@@ -306,7 +310,9 @@ function Publication({
         <DialoguePublication
           fichier={fichier}
           contenu={contenu}
+          base={base}
           onFermer={() => setDialogue(false)}
+          onPublie={onPublie}
           onFini={setMessage}
         />
       )}
@@ -318,7 +324,7 @@ function Publication({
  * Confirme la publication et redemande le mot de passe. C'est le serveur qui le
  * valide pour de bon : celui du bundle ne fait que masquer l'éditeur.
  */
-function DialoguePublication({ fichier, contenu, onFermer, onFini }) {
+function DialoguePublication({ fichier, contenu, base, onFermer, onPublie, onFini }) {
   const [motDePasse, setMotDePasse] = useState(motDePasseSession);
   const [note, setNote] = useState('');
   const [occupe, setOccupe] = useState(false);
@@ -344,6 +350,7 @@ function DialoguePublication({ fichier, contenu, onFermer, onFini }) {
       motDePasse,
       fichier,
       contenu,
+      base,
       message: note.trim() || `contenu : ${fichier}`
     });
 
@@ -354,6 +361,7 @@ function DialoguePublication({ fichier, contenu, onFermer, onFini }) {
       return;
     }
 
+    if (resultat.contenu) onPublie(resultat.contenu);
     onFini({ ton: 'ok', texte: resultat.message, lien: resultat.lien });
     onFermer();
   };

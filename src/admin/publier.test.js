@@ -119,11 +119,12 @@ describe('la fonction serverless', () => {
 
   test('écrit le fichier et renvoie le commit', async () => {
     const appels = [];
+    const enLigne = { surface: { title: 'Ancien', images: [] }, layers: [] };
     jest.spyOn(global, 'fetch').mockImplementation((url, options) => {
       appels.push({ url, options });
       const corps = options?.method === 'PUT'
         ? { commit: { sha: 'abcdef1234', html_url: 'https://github.com/commit' }, content: { sha: 'neuf' } }
-        : { sha: 'ancien' };
+        : { sha: 'ancien', content: base64(enLigne) };
       return Promise.resolve({ status: 200, text: () => Promise.resolve(JSON.stringify(corps)) });
     });
 
@@ -154,7 +155,140 @@ describe('la fonction serverless', () => {
       `${JSON.stringify(CONTENU_ICEBERG, null, 2)}\n`
     );
   });
+
+  describe('plusieurs personnes dans la journée', () => {
+    const entree = (id, title) => ({ id, title, explanation: '' });
+    const iceberg = (items, tagline = 'Phrase') => ({
+      surface: { title: 'Surface', tagline, images: [{ src: 'a.png' }] },
+      layers: [{ id: 'logo', title: 'Logo', depth: 40, items }]
+    });
+
+    const BASE = iceberg([entree('e1', 'Un'), entree('e2', 'Deux')]);
+    // Le brouillon d'Alice, commencé sur BASE : elle modifie « Deux » et ajoute une entrée.
+    const BROUILLON = iceberg([entree('e1', 'Un'), entree('e2', 'Deux par Alice'), entree('a1', 'Ajout d’Alice')]);
+    // Entre-temps, Bob a publié : nouvelle phrase d'accroche et une entrée en plus.
+    const PUBLIE_PAR_BOB = iceberg([entree('e1', 'Un'), entree('e2', 'Deux'), entree('b1', 'Ajout de Bob')], 'Phrase de Bob');
+
+    test('garde ce que les autres ont publié entre-temps', async () => {
+      const github = fauxGitHub(PUBLIE_PAR_BOB);
+      const res = fausseReponse();
+
+      await handler({ method: 'POST', body: { ...CORPS, contenu: BROUILLON, base: BASE } }, res);
+
+      expect(res.statut).toBe(200);
+      expect(res.corps.fusion).toBe(true);
+      const ecrit = github.ecritures[0];
+      expect(ecrit.surface.tagline).toBe('Phrase de Bob');
+      expect(ecrit.layers[0].items.map((e) => e.title)).toEqual([
+        'Un',
+        'Deux par Alice',
+        'Ajout de Bob',
+        'Ajout d’Alice'
+      ]);
+      // Le panel reçoit la version fusionnée pour l'afficher.
+      expect(res.corps.contenu).toEqual(ecrit);
+    });
+
+    test('réessaie si quelqu’un publie pile au même moment', async () => {
+      const github = fauxGitHub(BASE, { conflits: 1, apresConflit: PUBLIE_PAR_BOB });
+      const res = fausseReponse();
+
+      await handler({ method: 'POST', body: { ...CORPS, contenu: BROUILLON, base: BASE } }, res);
+
+      expect(res.statut).toBe(200);
+      expect(github.ecritures).toHaveLength(1);
+      expect(github.ecritures[0].layers[0].items.map((e) => e.id)).toEqual(['e1', 'e2', 'b1', 'a1']);
+    });
+
+    test('abandonne proprement si GitHub refuse en boucle', async () => {
+      fauxGitHub(BASE, { conflits: 10 });
+      const res = fausseReponse();
+
+      await handler({ method: 'POST', body: { ...CORPS, contenu: BROUILLON, base: BASE } }, res);
+
+      expect(res.statut).toBe(409);
+      expect(res.corps.erreur).toMatch(/réessaie/i);
+    });
+
+    test('ne crée pas de commit quand il n’y a rien de neuf', async () => {
+      const github = fauxGitHub(PUBLIE_PAR_BOB);
+      const res = fausseReponse();
+
+      await handler({ method: 'POST', body: { ...CORPS, contenu: BASE, base: BASE } }, res);
+
+      expect(res.statut).toBe(200);
+      expect(res.corps.identique).toBe(true);
+      expect(github.ecritures).toHaveLength(0);
+    });
+
+    test('donne un id aux entrées qui n’en ont pas', async () => {
+      const github = fauxGitHub(BASE);
+      const res = fausseReponse();
+      const sansId = iceberg([entree('e1', 'Un'), entree('e2', 'Deux'), { title: 'Importée' }]);
+
+      await handler({ method: 'POST', body: { ...CORPS, contenu: sansId, base: BASE } }, res);
+
+      expect(github.ecritures[0].layers[0].items[2].id).toMatch(/^entree-/);
+    });
+
+    test('lit les gros fichiers par le blob', async () => {
+      const github = fauxGitHub(PUBLIE_PAR_BOB, { sansContenu: true });
+      const res = fausseReponse();
+
+      await handler({ method: 'POST', body: { ...CORPS, contenu: BROUILLON, base: BASE } }, res);
+
+      expect(res.statut).toBe(200);
+      expect(github.ecritures[0].surface.tagline).toBe('Phrase de Bob');
+    });
+
+    test('refuse une version de départ qui n’a pas la bonne forme', async () => {
+      const res = fausseReponse();
+      await handler({ method: 'POST', body: { ...CORPS, contenu: BROUILLON, base: [] } }, res);
+      expect(res.statut).toBe(400);
+    });
+  });
 });
+
+const CORPS = { motDePasse: 'bon-mot-de-passe', fichier: 'iceberg.json' };
+
+function base64(valeur) {
+  return Buffer.from(`${JSON.stringify(valeur, null, 2)}\n`).toString('base64');
+}
+
+/**
+ * Un faux GitHub qui garde le fichier en mémoire. `conflits` : nombre
+ * d'écritures refusées (409) avant d'accepter ; `apresConflit` : ce que
+ * quelqu'un d'autre a publié pendant ce temps.
+ */
+function fauxGitHub(depart, { conflits = 0, apresConflit = null, sansContenu = false } = {}) {
+  const etat = { contenu: depart, version: 1, ecritures: [], conflits };
+  const repondre = (status, corps) =>
+    Promise.resolve({ status, text: () => Promise.resolve(JSON.stringify(corps)) });
+
+  jest.spyOn(global, 'fetch').mockImplementation((url, options) => {
+    const sha = `sha-${etat.version}`;
+    if (url.includes('/git/blobs/')) return repondre(200, { content: base64(etat.contenu) });
+    if (options?.method !== 'PUT') {
+      return repondre(200, { sha, content: sansContenu ? '' : base64(etat.contenu) });
+    }
+
+    const envoye = JSON.parse(options.body);
+    if (etat.conflits > 0 || envoye.sha !== sha) {
+      etat.conflits -= 1;
+      if (apresConflit) {
+        etat.contenu = apresConflit;
+        etat.version += 1;
+      }
+      return repondre(409, { message: 'sha mismatch' });
+    }
+    etat.contenu = JSON.parse(Buffer.from(envoye.content, 'base64').toString('utf8'));
+    etat.version += 1;
+    etat.ecritures.push(etat.contenu);
+    return repondre(200, { commit: { sha: `commit${etat.version}`, html_url: 'https://github.com/c' } });
+  });
+
+  return etat;
+}
 
 describe('le client', () => {
   test('explique le cas du serveur de développement, qui répond du HTML', async () => {

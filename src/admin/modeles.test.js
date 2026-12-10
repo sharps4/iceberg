@@ -2,6 +2,7 @@ import {
   slug,
   nouvelEvenement,
   nouveauPalier,
+  nouvelleEntree,
   chainerDegrades,
   problemes,
   problemesIceberg,
@@ -84,4 +85,10 @@ test('problemesIceberg repère surface vide, carrousel vide et paliers en double
   expect(trouves).toMatch(/titre de la surface/i);
   expect(trouves).toMatch(/au moins une image/i);
   expect(trouves).toMatch(/même identifiant/i);
+});
+
+test('chaque nouvelle entrée reçoit un identifiant unique', () => {
+  const ids = new Set(Array.from({ length: 50 }, () => nouvelleEntree().id));
+  expect(ids.size).toBe(50);
+  [...ids].forEach((id) => expect(id).toMatch(/^entree-[0-9a-f]{8}$/));
 });

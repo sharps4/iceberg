@@ -68,3 +68,41 @@ test('les événements enregistrés se relisent au chargement suivant', () => {
   expect(store.findEvenement('seul').title).toBe('Seul');
   expect(store.findEvenement('absent')).toBeNull();
 });
+
+test('le brouillon retient la version sur laquelle il a été commencé', () => {
+  const store = chargerLeStore();
+  expect(store.getBase()).toEqual(evenementsParDefaut);
+
+  const modifie = [...evenementsParDefaut, { id: 'neuf', title: 'Neuf', layers: [] }];
+  store.setEvenements(modifie);
+  expect(JSON.parse(window.localStorage.getItem(`${CLE}:base`))).toEqual(evenementsParDefaut);
+
+  // Rechargement de la page : le brouillon et sa base reviennent ensemble.
+  const recharge = chargerLeStore();
+  expect(recharge.getEvenements()).toEqual(modifie);
+  expect(recharge.getBase()).toEqual(evenementsParDefaut);
+});
+
+test('après une publication, le panel montre la version en ligne et le brouillon disparaît', () => {
+  const store = chargerLeStore();
+  store.setEvenements([...evenementsParDefaut, { id: 'neuf', title: 'Neuf', layers: [] }]);
+
+  // Le serveur renvoie la version fusionnée, avec ce que d'autres ont publié.
+  const enLigne = [
+    ...evenementsParDefaut,
+    { id: 'autre', title: 'Publié par quelqu’un d’autre', layers: [] },
+    { id: 'neuf', title: 'Neuf', layers: [] }
+  ];
+  store.apresPublication(enLigne);
+
+  expect(store.getEvenements()).toEqual(enLigne);
+  expect(store.getBase()).toEqual(enLigne);
+  expect(store.aDesModificationsLocales()).toBe(false);
+  expect(window.localStorage.getItem(CLE)).toBeNull();
+  expect(window.localStorage.getItem(`${CLE}:base`)).toBeNull();
+
+  // Une nouvelle modification part de cette version-là.
+  const ensuite = [...enLigne, { id: 'encore', title: 'Encore', layers: [] }];
+  store.setEvenements(ensuite);
+  expect(JSON.parse(window.localStorage.getItem(`${CLE}:base`))).toEqual(enLigne);
+});

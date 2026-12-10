@@ -1,15 +1,17 @@
 /**
  * Appelle la fonction serverless qui écrit le fichier dans le dépôt.
- * Renvoie toujours `{ ok, message, lien }` — jamais d'exception à attraper
- * côté formulaire.
+ * `base` : la version sur laquelle le brouillon a été commencé ; le serveur
+ * s'en sert pour ne publier que ce qui a changé.
+ * Renvoie toujours `{ ok, message, lien, contenu }` — jamais d'exception à
+ * attraper côté formulaire. `contenu` : la version désormais en ligne.
  */
-export default async function publier({ motDePasse, fichier, contenu, message }) {
+export default async function publier({ motDePasse, fichier, contenu, base, message }) {
   let reponse;
   try {
     reponse = await fetch('/api/publier', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ motDePasse, fichier, contenu, message })
+      body: JSON.stringify({ motDePasse, fichier, contenu, base, message })
     });
   } catch {
     return { ok: false, message: 'Serveur injoignable. Vérifie ta connexion.' };
@@ -37,13 +39,24 @@ export default async function publier({ motDePasse, fichier, contenu, message })
     return { ok: false, message: corps.erreur || `Échec (${reponse.status}).` };
   }
 
+  const contenuEnLigne = corps.contenu ?? null;
+
   if (corps.identique) {
-    return { ok: true, message: 'Le dépôt contenait déjà exactement ce contenu.' };
+    return {
+      ok: true,
+      message: 'Le dépôt contenait déjà exactement ce contenu.',
+      contenu: contenuEnLigne
+    };
   }
+
+  const autres = corps.fusion
+    ? ' Des modifications publiées entre-temps par quelqu’un d’autre ont été gardées : tu les vois maintenant dans le panel.'
+    : '';
 
   return {
     ok: true,
-    message: `Publié${corps.commit?.sha ? ` (${corps.commit.sha})` : ''}. Vercel redéploie : recharge la page dans une minute, ton brouillon local disparaîtra tout seul.`,
-    lien: corps.commit?.url || null
+    message: `Publié${corps.commit?.sha ? ` (${corps.commit.sha})` : ''}.${autres} Vercel redéploie : le site sera à jour d'ici une minute.`,
+    lien: corps.commit?.url || null,
+    contenu: contenuEnLigne
   };
 }

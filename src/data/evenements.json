@@ -18,10 +18,26 @@
         "from": "#062a45",
         "to": "#04203a",
         "items": [
-          { "title": "Le roster de dernière minute", "explanation": "Exemple — remplace ce texte par ce qui s'est vraiment passé." },
-          { "title": "La pizza à 3 h", "explanation": "Exemple — remplace ce texte par ce qui s'est vraiment passé." },
-          { "title": "Le score final", "explanation": "Exemple — remplace ce texte par ce qui s'est vraiment passé." },
-          { "title": "La photo de groupe", "explanation": "Exemple — remplace ce texte par ce qui s'est vraiment passé." }
+          {
+            "id": "entree-0fde50ef",
+            "title": "Le roster de dernière minute",
+            "explanation": "Exemple — remplace ce texte par ce qui s'est vraiment passé."
+          },
+          {
+            "id": "entree-2e206f8b",
+            "title": "La pizza à 3 h",
+            "explanation": "Exemple — remplace ce texte par ce qui s'est vraiment passé."
+          },
+          {
+            "id": "entree-6af6bbd4",
+            "title": "Le score final",
+            "explanation": "Exemple — remplace ce texte par ce qui s'est vraiment passé."
+          },
+          {
+            "id": "entree-e436d447",
+            "title": "La photo de groupe",
+            "explanation": "Exemple — remplace ce texte par ce qui s'est vraiment passé."
+          }
         ]
       },
       {
@@ -34,11 +50,31 @@
         "from": "#04203a",
         "to": "#021325",
         "items": [
-          { "title": "Le crash du serveur", "explanation": "Exemple — remplace ce texte par ce qui s'est vraiment passé." },
-          { "title": "Le mode spectateur", "explanation": "Exemple — remplace ce texte par ce qui s'est vraiment passé." },
-          { "title": "La rage-quit de 4 h 12", "explanation": "Exemple — remplace ce texte par ce qui s'est vraiment passé." },
-          { "title": "Le pari perdu", "explanation": "Exemple — remplace ce texte par ce qui s'est vraiment passé." },
-          { "title": "L'onduleur débranché", "explanation": "Exemple — remplace ce texte par ce qui s'est vraiment passé." }
+          {
+            "id": "entree-ce701b7f",
+            "title": "Le crash du serveur",
+            "explanation": "Exemple — remplace ce texte par ce qui s'est vraiment passé."
+          },
+          {
+            "id": "entree-a1cd4621",
+            "title": "Le mode spectateur",
+            "explanation": "Exemple — remplace ce texte par ce qui s'est vraiment passé."
+          },
+          {
+            "id": "entree-24c02a6f",
+            "title": "La rage-quit de 4 h 12",
+            "explanation": "Exemple — remplace ce texte par ce qui s'est vraiment passé."
+          },
+          {
+            "id": "entree-3d352c4c",
+            "title": "Le pari perdu",
+            "explanation": "Exemple — remplace ce texte par ce qui s'est vraiment passé."
+          },
+          {
+            "id": "entree-747787c2",
+            "title": "L'onduleur débranché",
+            "explanation": "Exemple — remplace ce texte par ce qui s'est vraiment passé."
+          }
         ]
       },
       {
@@ -51,9 +87,21 @@
         "from": "#021325",
         "to": "#010509",
         "items": [
-          { "title": "La conversation du parking", "explanation": "Exemple — remplace ce texte par ce qui s'est vraiment passé." },
-          { "title": "Le fichier supprimé", "explanation": "Exemple — remplace ce texte par ce qui s'est vraiment passé." },
-          { "title": "La revanche annoncée", "explanation": "Exemple — remplace ce texte par ce qui s'est vraiment passé." }
+          {
+            "id": "entree-1fa4afd1",
+            "title": "La conversation du parking",
+            "explanation": "Exemple — remplace ce texte par ce qui s'est vraiment passé."
+          },
+          {
+            "id": "entree-c5ac3dde",
+            "title": "Le fichier supprimé",
+            "explanation": "Exemple — remplace ce texte par ce qui s'est vraiment passé."
+          },
+          {
+            "id": "entree-d98a181f",
+            "title": "La revanche annoncée",
+            "explanation": "Exemple — remplace ce texte par ce qui s'est vraiment passé."
+          }
         ]
       }
     ]
@@ -77,10 +125,26 @@
         "from": "#08243d",
         "to": "#06192c",
         "items": [
-          { "title": "Le pitch de 90 secondes", "explanation": "Exemple — remplace ce texte par ce qui s'est vraiment passé." },
-          { "title": "Le nom de projet trouvé en 10 s", "explanation": "Exemple — remplace ce texte par ce qui s'est vraiment passé." },
-          { "title": "Le tableau blanc", "explanation": "Exemple — remplace ce texte par ce qui s'est vraiment passé." },
-          { "title": "L'estimation de la charge", "explanation": "Exemple — remplace ce texte par ce qui s'est vraiment passé." }
+          {
+            "id": "entree-4a8c3c85",
+            "title": "Le pitch de 90 secondes",
+            "explanation": "Exemple — remplace ce texte par ce qui s'est vraiment passé."
+          },
+          {
+            "id": "entree-6861c0c6",
+            "title": "Le nom de projet trouvé en 10 s",
+            "explanation": "Exemple — remplace ce texte par ce qui s'est vraiment passé."
+          },
+          {
+            "id": "entree-f7173cb0",
+            "title": "Le tableau blanc",
+            "explanation": "Exemple — remplace ce texte par ce qui s'est vraiment passé."
+          },
+          {
+            "id": "entree-241027bd",
+            "title": "L'estimation de la charge",
+            "explanation": "Exemple — remplace ce texte par ce qui s'est vraiment passé."
+          }
         ]
       },
       {
@@ -93,11 +157,31 @@
         "from": "#06192c",
         "to": "#160d12",
         "items": [
-          { "title": "Le repo créé à 2 h du matin", "explanation": "Exemple — remplace ce texte par ce qui s'est vraiment passé." },
-          { "title": "Le café numéro 11", "explanation": "Exemple — remplace ce texte par ce qui s'est vraiment passé." },
-          { "title": "Le merge conflict de trop", "explanation": "Exemple — remplace ce texte par ce qui s'est vraiment passé." },
-          { "title": "Le pivot de 4 h", "explanation": "Exemple — remplace ce texte par ce qui s'est vraiment passé." },
-          { "title": "La branche jamais poussée", "explanation": "Exemple — remplace ce texte par ce qui s'est vraiment passé." }
+          {
+            "id": "entree-52c0c299",
+            "title": "Le repo créé à 2 h du matin",
+            "explanation": "Exemple — remplace ce texte par ce qui s'est vraiment passé."
+          },
+          {
+            "id": "entree-8322aece",
+            "title": "Le café numéro 11",
+            "explanation": "Exemple — remplace ce texte par ce qui s'est vraiment passé."
+          },
+          {
+            "id": "entree-95d990b6",
+            "title": "Le merge conflict de trop",
+            "explanation": "Exemple — remplace ce texte par ce qui s'est vraiment passé."
+          },
+          {
+            "id": "entree-e48277a8",
+            "title": "Le pivot de 4 h",
+            "explanation": "Exemple — remplace ce texte par ce qui s'est vraiment passé."
+          },
+          {
+            "id": "entree-56226415",
+            "title": "La branche jamais poussée",
+            "explanation": "Exemple — remplace ce texte par ce qui s'est vraiment passé."
+          }
         ]
       },
       {
@@ -110,10 +194,26 @@
         "from": "#160d12",
         "to": "#0a0604",
         "items": [
-          { "title": "La démo qui ne compile pas", "explanation": "Exemple — remplace ce texte par ce qui s'est vraiment passé." },
-          { "title": "Le plan B en captures d'écran", "explanation": "Exemple — remplace ce texte par ce qui s'est vraiment passé." },
-          { "title": "La question du jury", "explanation": "Exemple — remplace ce texte par ce qui s'est vraiment passé." },
-          { "title": "Le prix consolation", "explanation": "Exemple — remplace ce texte par ce qui s'est vraiment passé." }
+          {
+            "id": "entree-a38ac530",
+            "title": "La démo qui ne compile pas",
+            "explanation": "Exemple — remplace ce texte par ce qui s'est vraiment passé."
+          },
+          {
+            "id": "entree-c11c2924",
+            "title": "Le plan B en captures d'écran",
+            "explanation": "Exemple — remplace ce texte par ce qui s'est vraiment passé."
+          },
+          {
+            "id": "entree-3a7a55fd",
+            "title": "La question du jury",
+            "explanation": "Exemple — remplace ce texte par ce qui s'est vraiment passé."
+          },
+          {
+            "id": "entree-cc6e98b5",
+            "title": "Le prix consolation",
+            "explanation": "Exemple — remplace ce texte par ce qui s'est vraiment passé."
+          }
         ]
       }
     ]

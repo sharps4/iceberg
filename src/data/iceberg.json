@@ -27,6 +27,7 @@
       "to": "#1c7ba6",
       "items": [
         {
+          "id": "entree-c8183e0f",
           "title": "300 cv de clémentine",
           "explanation": "Le crash du jeu vidéo de 1983 causé en partie par E.T. sur Atari. Un lien s'écrit [comme ceci](https://fr.wikipedia.org/wiki/Krach_du_jeu_vidéo_de_1983), et une URL collée en clair devient cliquable aussi : https://www.atari.com",
           "media": [
@@ -49,50 +50,62 @@
           ]
         },
         {
+          "id": "entree-e876ec81",
           "title": "~7000€/an",
           "explanation": "La fermeture soudaine de Telltale Games en 2018."
         },
         {
+          "id": "entree-69216a5d",
           "title": "B2 et Christophe bloqué dans l'ascenseur",
           "explanation": "15 ans de développement pour un échec retentissant."
         },
         {
+          "id": "entree-36c8ec1a",
           "title": "Léo hackathon",
           "explanation": "15 ans de développement pour un échec retentissant."
         },
         {
+          "id": "entree-9b2377f9",
           "title": "GT3RS de Léo",
           "explanation": "15 ans de développement pour un échec retentissant."
         },
         {
+          "id": "entree-d1c95ce0",
           "title": "Les micro-ondes",
           "explanation": "15 ans de développement pour un échec retentissant."
         },
         {
+          "id": "entree-1b108493",
           "title": "Axel secouriste",
           "explanation": "15 ans de développement pour un échec retentissant."
         },
         {
+          "id": "entree-6c735361",
           "title": "Départ Seb & Fred",
           "explanation": "15 ans de développement pour un échec retentissant."
         },
         {
+          "id": "entree-fb5b87a0",
           "title": "Changement de direction",
           "explanation": "15 ans de développement pour un échec retentissant."
         },
         {
+          "id": "entree-9d1f408c",
           "title": "Greenoco",
           "explanation": "15 ans de développement pour un échec retentissant."
         },
         {
+          "id": "entree-33718b6b",
           "title": "Civ6",
           "explanation": "15 ans de développement pour un échec retentissant."
         },
         {
+          "id": "entree-3b3ed2d3",
           "title": "Interdiction trottoir",
           "explanation": "15 ans de développement pour un échec retentissant."
         },
         {
+          "id": "entree-3ecc8ed6",
           "title": "Samy",
           "explanation": "15 ans de développement pour un échec retentissant."
         }
@@ -110,63 +123,78 @@
       "to": "#125d8c",
       "items": [
         {
+          "id": "entree-37d7d999",
           "title": "Morning lives foireux",
           "explanation": "Ghost Recon Frontline a été annulé après sa bêta en raison des retours très négatifs des joueurs."
         },
         {
+          "id": "entree-03736619",
           "title": "PNJs",
           "explanation": "Microsoft rachète Activision-Blizzard, Sony rachète Bungie, et de nombreuses acquisitions dans l'industrie."
         },
         {
+          "id": "entree-8edf39ee",
           "title": "Push github de Théophile",
           "explanation": "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination."
         },
         {
+          "id": "entree-941a20cc",
           "title": "Clash Léo/PA",
           "explanation": "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination."
         },
         {
+          "id": "entree-57201975",
           "title": "N**** Deluxe",
           "explanation": "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination."
         },
         {
+          "id": "entree-2abe961f",
           "title": "@nicolombien",
           "explanation": "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination."
         },
         {
+          "id": "entree-aa31056d",
           "title": "Nouveaux B1",
           "explanation": "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination."
         },
         {
+          "id": "entree-78f99d29",
           "title": "Les ligaments",
           "explanation": "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination."
         },
         {
+          "id": "entree-821c4663",
           "title": "Codeurs en Seine",
           "explanation": "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination."
         },
         {
+          "id": "entree-c6e8b515",
           "title": "LAN Valo",
           "explanation": "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination.",
           "event": "lan-valo"
         },
         {
+          "id": "entree-db22eba4",
           "title": "Le vélo",
           "explanation": "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination."
         },
         {
+          "id": "entree-e36b379f",
           "title": "Notes PIC",
           "explanation": "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination."
         },
         {
+          "id": "entree-eb6bf965",
           "title": "Chier à la gueule",
           "explanation": "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination."
         },
         {
+          "id": "entree-e5de1c56",
           "title": "Prime Danemark",
           "explanation": "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination."
         },
         {
+          "id": "entree-c0be9fad",
           "title": "Marraine Seafrigo",
           "explanation": "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination."
         }
@@ -184,54 +212,67 @@
       "to": "#0c4370",
       "items": [
         {
+          "id": "entree-1e4a1f10",
           "title": "Fil rouge BlindUp",
           "explanation": "Le départ controversé de Hideo Kojima de Konami en 2015."
         },
         {
+          "id": "entree-e3aa3922",
           "title": "La Manu Esport/Stream",
           "explanation": "Le lancement catastrophique de Cyberpunk 2077 et ses conséquences."
         },
         {
+          "id": "entree-73c3e3b4",
           "title": "Clash Adrian/PA",
           "explanation": "Le développement sans fin de Star Citizen et ses 400M$ de budget."
         },
         {
+          "id": "entree-d53ef91a",
           "title": "Backdoor pc",
           "explanation": "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination."
         },
         {
+          "id": "entree-baa547c3",
           "title": "Date trottoir",
           "explanation": "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination."
         },
         {
+          "id": "entree-9abab10e",
           "title": "Les mails",
           "explanation": "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination."
         },
         {
+          "id": "entree-c5794ffd",
           "title": "Spectra",
           "explanation": "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination."
         },
         {
+          "id": "entree-5ac2f6e2",
           "title": "Koumbaya malo",
           "explanation": "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination."
         },
         {
+          "id": "entree-151cc03f",
           "title": "Hydratation de fonction",
           "explanation": "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination."
         },
         {
+          "id": "entree-303c03e6",
           "title": "Bouliste",
           "explanation": "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination."
         },
         {
+          "id": "entree-49f5c730",
           "title": "Contrat Porsche",
           "explanation": "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination."
         },
         {
+          "id": "entree-6b948392",
           "title": "Kahoot frauduleux",
           "explanation": "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination."
         },
         {
+          "id": "entree-8ec030ba",
           "title": "Hackaton 2024",
           "explanation": "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination.",
           "event": "hackathon-2024"
@@ -250,54 +291,67 @@
       "to": "#082d52",
       "items": [
         {
+          "id": "entree-ee922d4f",
           "title": "Clash Clément/Yanis",
           "explanation": "Le crash du jeu vidéo de 1983 causé en partie par E.T. sur Atari."
         },
         {
+          "id": "entree-a14c3b69",
           "title": "Liste Fusée",
           "explanation": "La fermeture soudaine de Telltale Games en 2018."
         },
         {
+          "id": "entree-934189eb",
           "title": "Diarrhée",
           "explanation": "15 ans de développement pour un échec retentissant."
         },
         {
+          "id": "entree-b60d84b6",
           "title": "La cave de Christophe",
           "explanation": "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination."
         },
         {
+          "id": "entree-3635fddc",
           "title": "Le costard",
           "explanation": "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination."
         },
         {
+          "id": "entree-a9770a86",
           "title": "Fan fictions",
           "explanation": "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination."
         },
         {
+          "id": "entree-be62cbed",
           "title": "-2300€",
           "explanation": "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination."
         },
         {
+          "id": "entree-d05f77aa",
           "title": "DBCOM",
           "explanation": "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination."
         },
         {
+          "id": "entree-e5f4ae0a",
           "title": "Analyste KCORP",
           "explanation": "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination."
         },
         {
+          "id": "entree-009dca2a",
           "title": "Le ruiné du casino",
           "explanation": "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination."
         },
         {
+          "id": "entree-6114393b",
           "title": "9/11 simulator",
           "explanation": "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination."
         },
         {
+          "id": "entree-96d3cc6e",
           "title": "Nico/Chloé/Clémentine",
           "explanation": "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination."
         },
         {
+          "id": "entree-00022268",
           "title": "Daronne de clément / Femme de christophe",
           "explanation": "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination."
         }
@@ -315,54 +369,67 @@
       "to": "#051a33",
       "items": [
         {
+          "id": "entree-b657376f",
           "title": "Le SDF multi-quartier",
           "explanation": "Le crash du jeu vidéo de 1983 causé en partie par E.T. sur Atari."
         },
         {
+          "id": "entree-757c5cc7",
           "title": "Yacine Diabi",
           "explanation": "La fermeture soudaine de Telltale Games en 2018."
         },
         {
+          "id": "entree-c86eea44",
           "title": "Seb trash Nico",
           "explanation": "15 ans de développement pour un échec retentissant."
         },
         {
+          "id": "entree-5c8e770c",
           "title": "Bismillah",
           "explanation": "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination."
         },
         {
+          "id": "entree-8212848d",
           "title": "Thomas-096",
           "explanation": "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination."
         },
         {
+          "id": "entree-a3dd715f",
           "title": "Maths à La Manu",
           "explanation": "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination."
         },
         {
+          "id": "entree-4ec9db37",
           "title": "Reels",
           "explanation": "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination."
         },
         {
+          "id": "entree-2f485985",
           "title": "CAF",
           "explanation": "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination."
         },
         {
+          "id": "entree-98b5a8df",
           "title": "Princesse",
           "explanation": "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination."
         },
         {
+          "id": "entree-0f7631bf",
           "title": "Roster Valorant",
           "explanation": "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination."
         },
         {
+          "id": "entree-338065dc",
           "title": "La mère de Matt et Edouard Philippe",
           "explanation": "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination."
         },
         {
+          "id": "entree-a73cb760",
           "title": "Meilleur élément de LaManu",
           "explanation": "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination."
         },
         {
+          "id": "entree-ff5c8bd4",
           "title": "Fléchettes",
           "explanation": "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination."
         }
@@ -380,46 +447,57 @@
       "to": "#030d1c",
       "items": [
         {
+          "id": "entree-3f34060b",
           "title": "Clash Adrian/PA",
           "explanation": "Le crash du jeu vidéo de 1983 causé en partie par E.T. sur Atari."
         },
         {
+          "id": "entree-927e08fc",
           "title": "Léo veut pécho la dirlo",
           "explanation": "La fermeture soudaine de Telltale Games en 2018."
         },
         {
+          "id": "entree-62f26c6f",
           "title": "Harcèlement",
           "explanation": "15 ans de développement pour un échec retentissant."
         },
         {
+          "id": "entree-fad29928",
           "title": "Le père de Yanis",
           "explanation": "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination."
         },
         {
+          "id": "entree-bc7c4a50",
           "title": "Linkedin Chloé",
           "explanation": "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination."
         },
         {
+          "id": "entree-ef6c2f55",
           "title": "Nico Halloween",
           "explanation": "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination."
         },
         {
+          "id": "entree-0b8a6c78",
           "title": "Nièce de Poutine",
           "explanation": "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination."
         },
         {
+          "id": "entree-86c6693a",
           "title": "Antoine",
           "explanation": "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination."
         },
         {
+          "id": "entree-12475844",
           "title": "Sponso Bumbl",
           "explanation": "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination."
         },
         {
+          "id": "entree-a213133b",
           "title": "Léo",
           "explanation": "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination."
         },
         {
+          "id": "entree-a1503e72",
           "title": "Soirée Démon",
           "explanation": "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination."
         }
@@ -437,58 +515,72 @@
       "to": "#01050c",
       "items": [
         {
+          "id": "entree-22ddb57f",
           "title": "Salvator x PerchanceAI",
           "explanation": "Le crash du jeu vidéo de 1983 causé en partie par E.T. sur Atari."
         },
         {
+          "id": "entree-840e5b5a",
           "title": "Takehiko",
           "explanation": "La fermeture soudaine de Telltale Games en 2018."
         },
         {
+          "id": "entree-18f6fe7c",
           "title": "Théophile",
           "explanation": "15 ans de développement pour un échec retentissant."
         },
         {
+          "id": "entree-f80e8203",
           "title": "Python sur papier",
           "explanation": "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination."
         },
         {
+          "id": "entree-154d6933",
           "title": "L'odeur",
           "explanation": "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination."
         },
         {
+          "id": "entree-b777ff19",
           "title": "Etoile noire",
           "explanation": "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination."
         },
         {
+          "id": "entree-f8ba57b8",
           "title": "Cours de collage",
           "explanation": "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination."
         },
         {
+          "id": "entree-60bb4c71",
           "title": "L'accent",
           "explanation": "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination."
         },
         {
+          "id": "entree-701026a6",
           "title": "Calixte",
           "explanation": "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination."
         },
         {
+          "id": "entree-fb534a77",
           "title": "A bat les j****",
           "explanation": "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination."
         },
         {
+          "id": "entree-2b1745da",
           "title": "Isis",
           "explanation": "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination."
         },
         {
+          "id": "entree-99f46d2c",
           "title": "Le specimen",
           "explanation": "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination."
         },
         {
+          "id": "entree-c57960de",
           "title": "Passage dans le bureau",
           "explanation": "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination."
         },
         {
+          "id": "entree-8fb11821",
           "title": "Nathan LA PORTE",
           "explanation": "Activision-Blizzard fait face à des accusations de harcèlement et de discrimination."
         }
