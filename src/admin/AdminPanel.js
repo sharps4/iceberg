@@ -12,11 +12,59 @@ import IcebergForm from './IcebergForm';
 
 export default function AdminPanel({ onFermer }) {
   const [connecte, setConnecte] = useState(dejaConnecte);
+  const [presente, setPresente] = useState(() => Boolean(lirePrenom()));
 
   if (!connecte) {
     return <Connexion onOuvrir={() => setConnecte(true)} onFermer={onFermer} />;
   }
+  // Le prénom est obligatoire : il signe les entrées et les publications.
+  if (!presente) {
+    return <Presentation onValider={() => setPresente(true)} onFermer={onFermer} />;
+  }
   return <Console onFermer={onFermer} onDeconnecter={() => setConnecte(false)} />;
+}
+
+function Presentation({ onValider, onFermer }) {
+  const [prenom, setPrenom] = useState('');
+  const champRef = useRef(null);
+
+  useEffect(() => champRef.current?.focus(), []);
+
+  const soumettre = (event) => {
+    event.preventDefault();
+    if (!enregistrerPrenom(prenom).trim()) return;
+    onValider();
+  };
+
+  return (
+    <div className="adm adm--porte">
+      <form className="adm-porte" onSubmit={soumettre}>
+        <h2>Qui es-tu ?</h2>
+        <p className="adm-porte__texte">
+          Ton prénom signe les entrées que tu ajoutes et tes publications. Il est retenu
+          dans ce navigateur.
+        </p>
+
+        <input
+          ref={champRef}
+          className="adm-input"
+          value={prenom}
+          placeholder="Ton prénom"
+          aria-label="Ton prénom"
+          maxLength={PRENOM_MAX}
+          autoComplete="given-name"
+          onChange={(e) => setPrenom(e.target.value)}
+        />
+
+        <div className="adm-porte__actions">
+          <Bouton type="submit" variante="primaire" disabled={!prenom.trim()}>
+            Continuer
+          </Bouton>
+          <Bouton onClick={onFermer}>Retour au site</Bouton>
+        </div>
+      </form>
+    </div>
+  );
 }
 
 function Connexion({ onOuvrir, onFermer }) {
@@ -76,7 +124,9 @@ function Connexion({ onOuvrir, onFermer }) {
 function Console({ onFermer, onDeconnecter }) {
   const [onglet, setOnglet] = useState('iceberg');
   const [message, setMessage] = useState(null);
-  const [prenom, setPrenom] = useState(lirePrenom);
+  // Ce qui est tapé dans l'en-tête. Le prénom enregistré, lui, n'est jamais
+  // vide : un champ vidé reprend l'ancien prénom quand on le quitte.
+  const [saisiePrenom, setSaisiePrenom] = useState(lirePrenom);
 
   const iceberg = magasinIceberg.useIceberg();
   const evenements = magasinEvenements.useEvenements();
@@ -107,16 +157,22 @@ function Console({ onFermer, onDeconnecter }) {
           <p>Iceberg de La Manu</p>
         </div>
         <div className="adm-tete__actions">
-          <label className={`adm-prenom${prenom.trim() ? '' : ' est-vide'}`}>
+          <label className={`adm-prenom${saisiePrenom.trim() ? '' : ' est-vide'}`}>
             <span>Ton prénom</span>
             <input
               className="adm-input"
-              value={prenom}
-              placeholder="ex. Léo"
+              value={saisiePrenom}
+              required
               maxLength={PRENOM_MAX}
               autoComplete="given-name"
               title="Il signe tes nouvelles entrées et tes publications."
-              onChange={(e) => setPrenom(enregistrerPrenom(e.target.value))}
+              onChange={(e) => {
+                setSaisiePrenom(e.target.value);
+                if (e.target.value.trim()) enregistrerPrenom(e.target.value);
+              }}
+              onBlur={() => {
+                if (!saisiePrenom.trim()) setSaisiePrenom(lirePrenom());
+              }}
             />
           </label>
           <Bouton onClick={onFermer}>Voir le site</Bouton>
@@ -344,6 +400,7 @@ function DialoguePublication({ fichier, contenu, base, onFermer, onPublie, onFin
   const [occupe, setOccupe] = useState(false);
   const [erreur, setErreur] = useState(null);
   const champRef = useRef(null);
+  const auteur = lirePrenom();
 
   useEffect(() => champRef.current?.focus(), []);
 
@@ -360,14 +417,13 @@ function DialoguePublication({ fichier, contenu, base, onFermer, onPublie, onFin
     setOccupe(true);
     setErreur(null);
 
-    const auteur = lirePrenom();
     const resultat = await publier({
       motDePasse,
       fichier,
       contenu,
       base,
       auteur,
-      message: note.trim() || `contenu : ${fichier}${auteur ? ` (${auteur})` : ''}`
+      message: note.trim() || `contenu : ${fichier} (${auteur})`
     });
 
     setOccupe(false);
@@ -389,6 +445,9 @@ function DialoguePublication({ fichier, contenu, base, onFermer, onPublie, onFin
         <p className="adm-dialogue__texte">
           Écrit <code>src/data/{fichier}</code> dans le dépôt. Vercel redéploie
           derrière, et tout le monde voit la nouvelle version.
+        </p>
+        <p className="adm-dialogue__texte">
+          Publié au nom de <strong>{auteur || '?'}</strong>.
         </p>
 
         <label className="adm-champ">
@@ -418,10 +477,13 @@ function DialoguePublication({ fichier, contenu, base, onFermer, onPublie, onFin
           <span className="adm-champ__aide">Vérifié par le serveur, pas par la page.</span>
         </label>
 
+        {!auteur && (
+          <p className="adm-dialogue__erreur">Indique ton prénom en haut du panel avant de publier.</p>
+        )}
         {erreur && <p className="adm-dialogue__erreur">{erreur}</p>}
 
         <div className="adm-dialogue__actions">
-          <Bouton type="submit" variante="primaire" disabled={occupe || !motDePasse}>
+          <Bouton type="submit" variante="primaire" disabled={occupe || !motDePasse || !auteur}>
             {occupe ? 'Publication…' : 'Publier'}
           </Bouton>
           <Bouton onClick={onFermer} disabled={occupe}>

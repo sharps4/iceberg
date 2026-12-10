@@ -117,6 +117,24 @@ describe('la fonction serverless', () => {
     expect(res.statut).toBe(400);
   });
 
+  test('refuse une publication sans prénom, sans toucher à GitHub', async () => {
+    const fetchMock = jest.spyOn(global, 'fetch');
+
+    for (const auteur of [undefined, '', '   ', 42]) {
+      const res = fausseReponse();
+      await handler(
+        {
+          method: 'POST',
+          body: { motDePasse: 'bon-mot-de-passe', fichier: 'iceberg.json', contenu: CONTENU_ICEBERG, auteur }
+        },
+        res
+      );
+      expect(res.statut).toBe(400);
+      expect(res.corps.erreur).toMatch(/prénom/);
+    }
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   test('écrit le fichier et renvoie le commit', async () => {
     const appels = [];
     const enLigne = { surface: { title: 'Ancien', images: [] }, layers: [] };
@@ -136,6 +154,7 @@ describe('la fonction serverless', () => {
           motDePasse: 'bon-mot-de-passe',
           fichier: 'iceberg.json',
           contenu: CONTENU_ICEBERG,
+          auteur: 'Léo',
           message: 'mon message'
         }
       },
@@ -284,7 +303,7 @@ describe('la fonction serverless', () => {
   });
 });
 
-const CORPS = { motDePasse: 'bon-mot-de-passe', fichier: 'iceberg.json' };
+const CORPS = { motDePasse: 'bon-mot-de-passe', fichier: 'iceberg.json', auteur: 'Testeur' };
 
 function base64(valeur) {
   return Buffer.from(`${JSON.stringify(valeur, null, 2)}\n`).toString('base64');

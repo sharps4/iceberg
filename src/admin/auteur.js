@@ -18,9 +18,10 @@ export function lirePrenom() {
 export function enregistrerPrenom(prenom) {
   const propre = String(prenom || '')
     .replace(/\s+/g, ' ')
+    .trim()
     .slice(0, PRENOM_MAX);
   try {
-    if (propre.trim()) window.localStorage.setItem(CLE, propre);
+    if (propre) window.localStorage.setItem(CLE, propre);
     else window.localStorage.removeItem(CLE);
   } catch {
     /* navigation privée : le prénom ne sera pas retenu */

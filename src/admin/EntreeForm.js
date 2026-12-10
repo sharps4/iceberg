@@ -2,6 +2,7 @@ import React from 'react';
 import { Champ, Texte, Zone, Media, Liste, Bouton } from './champs';
 import { nouveauMedia, nouveauLien } from './modeles';
 import { entryFlags } from '../utils/media';
+import { dateLisible } from '../utils/dates';
 
 /** Une entrée : titre, description, images, sons, liens. */
 export default function EntreeForm({ entree, onChange, evenements, ouvert, onBascule }) {
@@ -76,17 +77,20 @@ export default function EntreeForm({ entree, onChange, evenements, ouvert, onBas
             </select>
           </Champ>
 
-          <Champ label="Ajouté par" aide="Rempli tout seul avec ton prénom pour les nouvelles entrées.">
+          <Champ
+            label="Ajouté par"
+            aide={
+              dateLisible(entree.addedAt)
+                ? `Ajoutée le ${dateLisible(entree.addedAt)}, date mise automatiquement.`
+                : 'Rempli tout seul avec ton prénom pour les nouvelles entrées.'
+            }
+          >
             <Texte
               valeur={entree.addedBy}
               onChange={facultatif('addedBy')}
               placeholder="Personne"
               maxLength={40}
             />
-          </Champ>
-
-          <Champ label="Ajouté le">
-            <Texte type="date" valeur={entree.addedAt} onChange={facultatif('addedAt')} />
           </Champ>
 
           <fieldset className="adm-bloc">

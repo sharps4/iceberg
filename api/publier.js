@@ -165,6 +165,11 @@ module.exports = async function handler(req, res) {
   // `base` : la version du site sur laquelle le brouillon a été commencé. Avec
   // elle, on ne publie que ce que le brouillon a changé, par-dessus la version
   // en ligne. Sans elle (ancienne version du panel), le brouillon remplace tout.
+  const signataire = typeof auteur === 'string' ? auteur.replace(/\s+/g, ' ').trim().slice(0, 40) : '';
+  if (!signataire) {
+    return res.status(400).json({ erreur: 'Indique ton prénom dans le panel avant de publier.' });
+  }
+
   const avecBase = base !== undefined && base !== null;
   if (avecBase && !contenuValide(fichier, base)) {
     return res.status(400).json({
@@ -235,7 +240,7 @@ module.exports = async function handler(req, res) {
             webhook: process.env.DISCORD_WEBHOOK_URL,
             avant: actuel.donnees,
             apres: final,
-            auteur: typeof auteur === 'string' ? auteur.replace(/\s+/g, ' ').trim().slice(0, 40) : '',
+            auteur: signataire,
             site: adresseDuSite(req)
           })
         : 'inactive';
