@@ -32,12 +32,15 @@
           "explanation": "Les SOIT DISANT 300 CV envoyé de Clémentine pour notre Sharps",
           "media": [],
           "links": [],
-          "addedAt": "2026-12-10"
+          "addedAt": "2026-12-10",
+          "addedBy": "Adrian"
         },
         {
           "id": "entree-e876ec81",
           "title": "~7000€/an",
-          "explanation": "Le prix de l'école"
+          "explanation": "Le prix de l'école",
+          "addedBy": "Adrian",
+          "addedAt": "2026-12-10"
         },
         {
           "id": "entree-69216a5d",

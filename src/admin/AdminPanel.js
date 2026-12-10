@@ -3,7 +3,7 @@ import './admin.css';
 import * as magasinEvenements from '../data/evenementsStore';
 import * as magasinIceberg from '../data/icebergStore';
 import { verifier, dejaConnecte, deconnecter, motDePasseSession } from './auth';
-import { lirePrenom, enregistrerPrenom, signerAjouts, PRENOM_MAX } from './auteur';
+import { lirePrenom, enregistrerPrenom, signerEntrees, PRENOM_MAX } from './auteur';
 import publier from './publier';
 import { nouvelEvenement, problemes, problemesIceberg } from './modeles';
 import { Bouton } from './champs';
@@ -381,9 +381,9 @@ function DialoguePublication({ fichier, contenu, base, onFermer, onPublie, onFin
     const resultat = await publier({
       motDePasse,
       fichier,
-      // Les entrées ajoutées depuis la dernière publication prennent ton prénom
-      // et la date du jour, si elles ne les ont pas déjà.
-      contenu: signerAjouts(contenu, base, auteur),
+      // Les entrées ajoutées, ou remplies alors qu'elles n'étaient pas encore
+      // signées, prennent ton prénom et la date du jour.
+      contenu: signerEntrees(contenu, base, auteur),
       base,
       auteur,
       message: note.trim() || `contenu : ${fichier} (${auteur})`

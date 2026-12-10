@@ -42,28 +42,52 @@ function paliersDe(contenu) {
   return Array.isArray(contenu?.layers) ? contenu.layers : [];
 }
 
+/** Comparaison profonde, sans tenir compte de l'ordre des clés. */
+function canonique(valeur) {
+  if (Array.isArray(valeur)) return `[${valeur.map(canonique).join(',')}]`;
+  if (valeur && typeof valeur === 'object') {
+    return `{${Object.keys(valeur)
+      .filter((cle) => valeur[cle] !== undefined)
+      .sort()
+      .map((cle) => `${JSON.stringify(cle)}:${canonique(valeur[cle])}`)
+      .join(',')}}`;
+  }
+  return JSON.stringify(valeur);
+}
+
 /**
- * Signe les entrées ajoutées depuis `base` (la version publiée de départ) :
- * celles qui n'ont pas encore d'auteur ou de date prennent `prenom` et la
- * date du jour. Les entrées déjà publiées ne sont jamais touchées. Sans
- * `base`, on ne sait pas ce qui est nouveau : rien n'est signé.
+ * Signe les entrées écrites depuis `base` (la version publiée de départ) :
+ * celles qu'on vient d'ajouter, et celles qui existaient sans signature et
+ * qu'on vient de remplir ou de modifier. Il leur manque un auteur ou une
+ * date : elles prennent `prenom` et la date du jour. Une entrée déjà signée
+ * garde sa signature d'origine, et une entrée qu'on n'a pas touchée n'est
+ * jamais signée. Sans `base`, on ne sait pas ce qui a changé : rien n'est
+ * signé.
  */
-export function signerAjouts(contenu, base, prenom, date = aujourdhui()) {
+export function signerEntrees(contenu, base, prenom, date = aujourdhui()) {
   if (!base || !prenom) return contenu;
 
-  const connues = new Set();
+  const avant = new Map();
   paliersDe(base).forEach((palier) =>
-    (Array.isArray(palier?.items) ? palier.items : []).forEach((e) => e?.id && connues.add(e.id))
+    (Array.isArray(palier?.items) ? palier.items : []).forEach((e) => {
+      if (e?.id) avant.set(e.id, canonique(e));
+    })
   );
+
+  const aSigner = (entree) => {
+    if (!entree || (entree.addedBy && entree.addedAt)) return false;
+    if (!entree.id || !avant.has(entree.id)) return true; // ajoutée
+    return avant.get(entree.id) !== canonique(entree); // modifiée
+  };
 
   const signer = (palier) => {
     if (!Array.isArray(palier?.items)) return palier;
     return {
       ...palier,
       items: palier.items.map((entree) =>
-        !entree || (entree.id && connues.has(entree.id)) || (entree.addedBy && entree.addedAt)
-          ? entree
-          : { ...entree, addedBy: entree.addedBy || prenom, addedAt: entree.addedAt || date }
+        aSigner(entree)
+          ? { ...entree, addedBy: entree.addedBy || prenom, addedAt: entree.addedAt || date }
+          : entree
       )
     };
   };
