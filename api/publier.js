@@ -1,6 +1,7 @@
 const crypto = require('crypto');
 const { fusionner, egal, completerIdentifiants } = require('./_fusion');
 const { notifier } = require('./_notification');
+const { signerEntrees } = require('./_signature');
 
 /**
  * Fonction serverless Vercel : écrit un fichier de contenu dans le dépôt
@@ -177,6 +178,11 @@ module.exports = async function handler(req, res) {
     });
   }
 
+  // Ce que le brouillon ajoute ou remplit sans signature prend le prénom et
+  // la date du jour. C'est fait ici plutôt que dans le panel : un onglet
+  // ouvert avant une mise à jour du site signe donc lui aussi.
+  const signe = avecBase ? signerEntrees(contenu, base, signataire) : contenu;
+
   const chemin = `src/data/${fichier}`;
 
   try {
@@ -191,7 +197,7 @@ module.exports = async function handler(req, res) {
         });
       }
 
-      const fusionne = avecBase ? fusionner(base, contenu, actuel.donnees) : contenu;
+      const fusionne = avecBase ? fusionner(base, signe, actuel.donnees) : signe;
       const final = completerIdentifiants(fusionne);
 
       if (!contenuValide(fichier, final)) {
@@ -206,7 +212,7 @@ module.exports = async function handler(req, res) {
       }
 
       // Des modifications publiées entre-temps par quelqu'un d'autre ont été gardées ?
-      const fusion = avecBase && !egal(fusionne, contenu);
+      const fusion = avecBase && !egal(fusionne, signe);
 
       if (enLigneLisible && egal(final, actuel.donnees)) {
         return res.status(200).json({ ok: true, identique: true, fusion, contenu: final, commit: null });

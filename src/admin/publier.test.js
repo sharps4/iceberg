@@ -3,6 +3,7 @@ import publier from './publier';
 // La fonction serverless vit hors de src/ : jest sait la charger, pas webpack.
 // eslint-disable-next-line import/no-webpack-loader-syntax
 const handler = require('../../api/publier');
+const { aujourdhuiAParis } = require('../../api/_signature');
 
 const CONTENU_EVENEMENTS = [{ id: 'x', title: 'X', layers: [] }];
 const CONTENU_ICEBERG = { surface: { title: 'T', images: [] }, layers: [] };
@@ -206,6 +207,30 @@ describe('la fonction serverless', () => {
       ]);
       // Le panel reçoit la version fusionnée pour l'afficher.
       expect(res.corps.contenu).toEqual(ecrit);
+    });
+
+    test('signe ce que le brouillon ajoute ou remplit, même envoyé sans signature', async () => {
+      const github = fauxGitHub(PUBLIE_PAR_BOB);
+      const res = fausseReponse();
+
+      await handler({ method: 'POST', body: { ...CORPS, contenu: BROUILLON, base: BASE, auteur: 'Alice' } }, res);
+
+      const [un, deux, deBob, dAlice] = github.ecritures[0].layers[0].items;
+      const date = aujourdhuiAParis();
+      expect(un).not.toHaveProperty('addedBy');
+      expect(deux).toMatchObject({ title: 'Deux par Alice', addedBy: 'Alice', addedAt: date });
+      expect(deBob).not.toHaveProperty('addedBy');
+      expect(dAlice).toMatchObject({ title: 'Ajout d’Alice', addedBy: 'Alice', addedAt: date });
+    });
+
+    test('ne parle pas de fusion quand personne d’autre n’a publié', async () => {
+      fauxGitHub(BASE);
+      const res = fausseReponse();
+
+      await handler({ method: 'POST', body: { ...CORPS, contenu: BROUILLON, base: BASE } }, res);
+
+      expect(res.statut).toBe(200);
+      expect(res.corps.fusion).toBe(false);
     });
 
     test('réessaie si quelqu’un publie pile au même moment', async () => {
