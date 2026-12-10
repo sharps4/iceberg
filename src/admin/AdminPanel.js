@@ -3,6 +3,7 @@ import './admin.css';
 import * as magasinEvenements from '../data/evenementsStore';
 import * as magasinIceberg from '../data/icebergStore';
 import { verifier, dejaConnecte, deconnecter, motDePasseSession } from './auth';
+import { lirePrenom, enregistrerPrenom, PRENOM_MAX } from './auteur';
 import publier from './publier';
 import { nouvelEvenement, problemes, problemesIceberg } from './modeles';
 import { Bouton } from './champs';
@@ -75,6 +76,7 @@ function Connexion({ onOuvrir, onFermer }) {
 function Console({ onFermer, onDeconnecter }) {
   const [onglet, setOnglet] = useState('iceberg');
   const [message, setMessage] = useState(null);
+  const [prenom, setPrenom] = useState(lirePrenom);
 
   const iceberg = magasinIceberg.useIceberg();
   const evenements = magasinEvenements.useEvenements();
@@ -105,6 +107,18 @@ function Console({ onFermer, onDeconnecter }) {
           <p>Iceberg de La Manu</p>
         </div>
         <div className="adm-tete__actions">
+          <label className={`adm-prenom${prenom.trim() ? '' : ' est-vide'}`}>
+            <span>Ton prénom</span>
+            <input
+              className="adm-input"
+              value={prenom}
+              placeholder="ex. Léo"
+              maxLength={PRENOM_MAX}
+              autoComplete="given-name"
+              title="Il signe tes nouvelles entrées et tes publications."
+              onChange={(e) => setPrenom(enregistrerPrenom(e.target.value))}
+            />
+          </label>
           <Bouton onClick={onFermer}>Voir le site</Bouton>
           <Bouton
             onClick={() => {
@@ -346,12 +360,14 @@ function DialoguePublication({ fichier, contenu, base, onFermer, onPublie, onFin
     setOccupe(true);
     setErreur(null);
 
+    const auteur = lirePrenom();
     const resultat = await publier({
       motDePasse,
       fichier,
       contenu,
       base,
-      message: note.trim() || `contenu : ${fichier}`
+      auteur,
+      message: note.trim() || `contenu : ${fichier}${auteur ? ` (${auteur})` : ''}`
     });
 
     setOccupe(false);

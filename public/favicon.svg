@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <clipPath id="coin"><rect width="512" height="512" rx="112"/></clipPath>
+    <linearGradient id="ciel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#071a2e"/><stop offset="1" stop-color="#103d62"/>
+    </linearGradient>
+    <linearGradient id="eau" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2f9dc4"/><stop offset="0.45" stop-color="#0c4370"/><stop offset="1" stop-color="#01050c"/>
+    </linearGradient>
+    <linearGradient id="pointe" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#bfe9f7"/>
+    </linearGradient>
+    <linearGradient id="corps" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#a8ddf0" stop-opacity="0.6"/><stop offset="1" stop-color="#a8ddf0" stop-opacity="0.08"/>
+    </linearGradient>
+  </defs>
+  <g clip-path="url(#coin)">
+    <rect width="512" height="230" fill="url(#ciel)"/>
+    <rect y="230" width="512" height="282" fill="url(#eau)"/>
+    <g transform="translate(256 64) scale(0.52) translate(-300 -150)">
+      <path fill="url(#corps)" d="M150 470 L96 610 L146 640 L110 780 L200 900 L430 900 L500 760 L462 650 L508 596 L440 470 Z"/>
+      <path fill="url(#pointe)" d="M300 150 L196 470 L440 470 Z"/>
+      <path fill="#ffffff" fill-opacity="0.6" d="M300 150 L300 470 L196 470 Z"/>
+    </g>
+    <rect y="227" width="512" height="7" fill="#bfe9f7" fill-opacity="0.75"/>
+  </g>
+</svg>

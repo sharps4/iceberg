@@ -77,3 +77,48 @@ test('une entrée sans média ne rend ni image ni son', () => {
   expect(screen.queryByRole('button', { name: /agrandir/i })).not.toBeInTheDocument();
   expect(screen.queryByRole('link')).not.toBeInTheDocument();
 });
+
+describe('partage, hasard et auteur', () => {
+  const fiche = {
+    layer,
+    item: {
+      id: 'entree-abc12345',
+      title: 'Une entrée signée',
+      explanation: 'Rien de plus.',
+      addedBy: 'Léo',
+      addedAt: '2026-03-12'
+    }
+  };
+
+  test('copie le lien direct vers la fiche', async () => {
+    const user = userEvent.setup(); // fournit un presse-papiers de test
+    render(<Modal entry={fiche} onClose={() => {}} />);
+
+    await user.click(screen.getByRole('button', { name: /copier le lien/i }));
+
+    expect(await navigator.clipboard.readText()).toBe(
+      `${window.location.origin}/#entree-abc12345`
+    );
+    expect(screen.getByRole('button', { name: /lien copié/i })).toBeInTheDocument();
+  });
+
+  test('« Une autre au hasard » demande une nouvelle fiche', async () => {
+    const user = userEvent.setup();
+    const onHasard = jest.fn();
+    render(<Modal entry={fiche} onClose={() => {}} onHasard={onHasard} />);
+
+    await user.click(screen.getByRole('button', { name: /une autre au hasard/i }));
+    expect(onHasard).toHaveBeenCalledTimes(1);
+  });
+
+  test('affiche qui a ajouté la fiche et quand', () => {
+    render(<Modal entry={fiche} onClose={() => {}} />);
+    expect(screen.getByText(/ajouté par/i)).toHaveTextContent('Ajouté par Léo le 12 mars 2026');
+  });
+
+  test('sans id ni auteur, ni bouton de partage ni ligne d’auteur', () => {
+    render(<Modal entry={entry} onClose={() => {}} />);
+    expect(screen.queryByRole('button', { name: /copier le lien/i })).not.toBeInTheDocument();
+    expect(screen.queryByText(/ajouté/i)).not.toBeInTheDocument();
+  });
+});

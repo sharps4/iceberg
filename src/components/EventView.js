@@ -6,7 +6,7 @@ import MiniBerg from './MiniBerg';
  * Un iceberg d'événement : même grammaire que le grand, mais la descente
  * commence déjà en profondeur et le fond n'est jamais très loin.
  */
-export default function EventView({ evenement, onSelect, onBack }) {
+export default function EventView({ evenement, onSelect, onBack, nouvelles }) {
   const items = evenement.layers.reduce((total, layer) => total + layer.items.length, 0);
   const depart = evenement.layers[0].depth;
   const fond = evenement.layers[evenement.layers.length - 1].depth;
@@ -60,7 +60,7 @@ export default function EventView({ evenement, onSelect, onBack }) {
       </header>
 
       {evenement.layers.map((layer) => (
-        <LayerSection key={layer.id} layer={layer} onSelect={onSelect} />
+        <LayerSection key={layer.id} layer={layer} onSelect={onSelect} nouvelles={nouvelles} />
       ))}
 
       <footer className="bedrock" style={{ '--accent': evenement.accent }}>

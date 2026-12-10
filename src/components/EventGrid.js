@@ -5,7 +5,7 @@ import MiniBerg from './MiniBerg';
  * Les autres icebergs, aperçus depuis le fond du grand : chacun dérive plus
  * loin et bien plus bas. Un clic déclenche la plongée.
  */
-export default function EventGrid({ evenements, onDive }) {
+export default function EventGrid({ evenements, onDive, nouveaux, nouvellesParEvenement }) {
   if (!evenements.length) return null;
 
   return (
@@ -26,6 +26,8 @@ export default function EventGrid({ evenements, onDive }) {
           {evenements.map((evenement, index) => {
             const items = evenement.layers.reduce((n, layer) => n + layer.items.length, 0);
             const fond = evenement.layers[evenement.layers.length - 1].depth;
+            const nouveau = Boolean(nouveaux?.has(evenement.id));
+            const ajouts = nouvellesParEvenement?.[evenement.id] || 0;
 
             return (
               <li key={evenement.id} data-reveal style={{ '--i': index }}>
@@ -41,6 +43,11 @@ export default function EventGrid({ evenements, onDive }) {
                   </span>
 
                   <span className="derive__card-body">
+                    {(nouveau || ajouts > 0) && (
+                      <span className="derive__card-nouveau">
+                        {nouveau ? 'Nouveau' : `${ajouts} nouveauté${ajouts > 1 ? 's' : ''}`}
+                      </span>
+                    )}
                     <span className="derive__card-name">{evenement.title}</span>
                     {evenement.date && (
                       <span className="derive__card-date">{evenement.date}</span>

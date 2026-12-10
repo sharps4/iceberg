@@ -1,7 +1,7 @@
 import React from 'react';
 import { assetUrl, entryFlags } from '../utils/media';
 
-export default function LayerSection({ layer, onSelect }) {
+export default function LayerSection({ layer, onSelect, nouvelles }) {
   return (
     <section
       id={`palier-${layer.id}`}
@@ -49,6 +49,7 @@ export default function LayerSection({ layer, onSelect }) {
         <ul className="cards">
           {layer.items.map((item, index) => {
             const flags = entryFlags(item);
+            const nouvelle = Boolean(item.id && nouvelles?.has(item.id));
             const extras = [
               flags.hasEvent && 'son propre iceberg',
               flags.hasImage && 'image',
@@ -66,11 +67,14 @@ export default function LayerSection({ layer, onSelect }) {
                 <span className="cards__float" style={{ '--drift': `${(index % 5) * 0.7}s` }}>
                   <button
                     type="button"
-                    className={`card${flags.hasEvent ? ' card--evenement' : ''}`}
+                    className={`card${flags.hasEvent ? ' card--evenement' : ''}${
+                      nouvelle ? ' card--nouvelle' : ''
+                    }`}
                     onClick={() => onSelect(item, layer)}
                   >
                     <span className="card__index">{String(index + 1).padStart(2, '0')}</span>
                     <span className="card__body">
+                      {nouvelle && <span className="card__nouveau">Nouveau</span>}
                       <span className="card__title">{item.title}</span>
                       {extras.length > 0 && (
                         <span className="card__badges">

@@ -1,5 +1,7 @@
 /** Gabarits et validation des icebergs d'événement. */
 
+import { lirePrenom, aujourdhui } from './auteur';
+
 export function slug(texte) {
   return (texte || '')
     .normalize('NFD')
@@ -26,8 +28,13 @@ export function nouvelIdentifiantEntree() {
   return `entree-${[...octets].map((o) => o.toString(16).padStart(2, '0')).join('')}`;
 }
 
+/** Une entrée vierge, signée du prénom de qui l'ajoute et datée du jour. */
 export function nouvelleEntree() {
-  return { id: nouvelIdentifiantEntree(), title: 'Nouvelle entrée', explanation: '' };
+  const entree = { id: nouvelIdentifiantEntree(), title: 'Nouvelle entrée', explanation: '' };
+  const prenom = lirePrenom();
+  if (prenom) entree.addedBy = prenom;
+  entree.addedAt = aujourdhui();
+  return entree;
 }
 
 export function nouveauPalier(rang = 0) {

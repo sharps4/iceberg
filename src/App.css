@@ -2340,3 +2340,245 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+
+/* --------------------------------------------------------------------------
+   Hasard, partage et nouveautés
+   -------------------------------------------------------------------------- */
+
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.hero__hasard {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 13px 22px;
+  border-radius: 99px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: transform 0.3s ease, background 0.3s ease, border-color 0.3s ease;
+}
+
+.hero__hasard:hover,
+.hero__hasard:focus-visible {
+  transform: translateY(-3px);
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.42);
+}
+
+.de {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.25, 1);
+}
+
+.de circle {
+  fill: currentColor;
+  stroke: none;
+}
+
+.hero__hasard:hover .de,
+.modal__action:hover .de {
+  transform: rotate(90deg);
+}
+
+/* Fiche : qui l'a ajoutée, et quoi en faire */
+.modal__auteur {
+  margin: -4px 0 14px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  color: var(--ink-faint);
+}
+
+.modal__auteur strong {
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.modal__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 24px;
+}
+
+.modal__action {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 99px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  transition: color 0.25s ease, background-color 0.25s ease, border-color 0.25s ease;
+}
+
+.modal__action:hover,
+.modal__action:focus-visible {
+  color: var(--ink);
+  background-color: color-mix(in srgb, var(--accent) 12%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
+.modal__action svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Nouveau depuis la dernière visite */
+.card--nouvelle {
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  box-shadow: 0 12px 28px -14px rgba(0, 0, 0, 0.75), 0 0 26px -12px var(--accent);
+}
+
+.card__nouveau,
+.derive__card-nouveau {
+  align-self: flex-start;
+  padding: 2px 8px;
+  border-radius: 99px;
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  line-height: 1.6;
+  text-transform: uppercase;
+  color: #02121f;
+  background: var(--accent);
+  box-shadow: 0 0 14px -3px var(--accent);
+}
+
+.derive__card-nouveau {
+  display: inline-block;
+  margin-bottom: 4px;
+}
+
+.nouveautes {
+  position: fixed;
+  left: 50%;
+  top: clamp(12px, 2.5vh, 24px);
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100vw - 28px);
+  padding: 7px 7px 7px 16px;
+  border-radius: 99px;
+  font-size: 0.86rem;
+  color: var(--ink);
+  background: rgba(6, 16, 28, 0.84);
+  border: 1px solid rgba(127, 227, 255, 0.35);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 18px 40px -18px #000, 0 0 30px -14px #7fe3ff;
+  transform: translateX(-50%);
+  animation: nouveautesEntree 0.6s cubic-bezier(0.2, 0.8, 0.25, 1) 0.8s both;
+}
+
+@keyframes nouveautesEntree {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -18px);
+  }
+}
+
+.nouveautes__point {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+  background: #7fe3ff;
+  box-shadow: 0 0 10px #7fe3ff;
+}
+
+.nouveautes__texte {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.nouveautes__voir {
+  flex: none;
+  padding: 7px 15px;
+  border-radius: 99px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #02121f;
+  background: linear-gradient(180deg, #ffffff, #bfe9f7);
+}
+
+.nouveautes__masquer {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  color: var(--ink-faint);
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.nouveautes__masquer:hover {
+  color: var(--ink);
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+.nouveautes__masquer svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+/* En haut à gauche, le bouton retour d'un iceberg d'événement : on passe dessous. */
+@media (max-width: 1079px) {
+  .retour ~ .nouveautes {
+    top: calc(clamp(14px, 2.5vh, 26px) + 58px);
+  }
+}
+
+@media (max-width: 560px) {
+  .nouveautes {
+    font-size: 0.84rem;
+  }
+
+  .nouveautes__suite {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nouveautes {
+    animation: none;
+  }
+
+  .de {
+    transition: none;
+  }
+}

@@ -1,7 +1,8 @@
 import React from 'react';
 import HeroCarousel from './HeroCarousel';
+import De from './De';
 
-export default function Hero({ surface, layerCount, itemCount, maxDepth, onDive }) {
+export default function Hero({ surface, layerCount, itemCount, maxDepth, onDive, onHasard }) {
   // « Iceberg de La Manu » se dessine sur deux lignes : le premier mot en gros,
   // le reste en dessous, plus léger.
   const [titre, ...suite] = (surface.title || '').split(' ');
@@ -50,12 +51,21 @@ export default function Hero({ surface, layerCount, itemCount, maxDepth, onDive 
           </div>
         </dl>
 
-        <button type="button" className="hero__dive" onClick={onDive}>
-          Commencer la descente
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M12 4v14m0 0l-6-6m6 6l6-6" />
-          </svg>
-        </button>
+        <div className="hero__actions">
+          <button type="button" className="hero__dive" onClick={onDive}>
+            Commencer la descente
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 4v14m0 0l-6-6m6 6l6-6" />
+            </svg>
+          </button>
+
+          {onHasard && (
+            <button type="button" className="hero__hasard" onClick={onHasard}>
+              <De />
+              Une entrée au hasard
+            </button>
+          )}
+        </div>
       </div>
 
       <Waterline />

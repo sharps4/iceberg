@@ -14,6 +14,15 @@ beforeAll(() => {
   Element.prototype.scrollIntoView = jest.fn();
 });
 
+beforeEach(() => {
+  window.localStorage.clear();
+  window.history.replaceState(null, '', '/');
+});
+
+const toutes = () => layers.flatMap((layer) => layer.items);
+// Sans son : jsdom ne sait pas lire l'audio.
+const sansMedia = () => toutes().find((i) => i.id && !i.media);
+
 test('affiche le titre et tous les paliers', () => {
   render(<App />);
 
@@ -85,3 +94,42 @@ function attendreLaFinDeLaTraversee() {
     { timeout: 5000 }
   );
 }
+
+test('un lien #entree-… ouvre directement la fiche, et la fermer nettoie l’adresse', async () => {
+  const user = userEvent.setup();
+  const item = sansMedia();
+  window.history.replaceState(null, '', `/#${item.id}`);
+
+  render(<App />);
+
+  expect(await screen.findByRole('dialog')).toHaveTextContent(item.title);
+  expect(window.location.hash).toBe(`#${item.id}`);
+
+  await user.click(screen.getByLabelText('Fermer'));
+  expect(window.location.hash).toBe('');
+}, 15000);
+
+test('signale les entrées apparues depuis la dernière visite', async () => {
+  const user = userEvent.setup();
+  const nouvelle = sansMedia();
+  const autres = toutes().filter((i) => i !== nouvelle);
+  window.localStorage.setItem(
+    'iceberg:deja-vu',
+    JSON.stringify({
+      entrees: [...autres, ...evenements.flatMap((e) => e.layers.flatMap((l) => l.items))].map(
+        (i) => i.id
+      ),
+      evenements: evenements.map((e) => e.id)
+    })
+  );
+
+  render(<App />);
+
+  expect(screen.getAllByText('Nouveau')).toHaveLength(1);
+  expect(screen.getByRole('status')).toHaveTextContent('1 nouveauté depuis ta dernière visite');
+
+  await user.click(screen.getByRole('button', { name: 'Voir' }));
+  expect(screen.getByRole('dialog')).toHaveTextContent(nouvelle.title);
+  // Vue : le bandeau s'efface.
+  expect(screen.queryByRole('status')).not.toBeInTheDocument();
+}, 15000);

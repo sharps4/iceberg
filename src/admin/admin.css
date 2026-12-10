@@ -95,7 +95,27 @@
 
 .adm-tete__actions {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 8px;
+}
+
+.adm-prenom {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-right: 6px;
+  font-size: 0.78rem;
+  color: var(--adm-faible);
+}
+
+.adm-prenom .adm-input {
+  width: 130px;
+  padding: 7px 10px;
+}
+
+.adm-prenom.est-vide .adm-input {
+  border-color: var(--adm-vif);
 }
 
 /* Onglets ---------------------------------------------------------------- */

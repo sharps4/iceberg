@@ -1,5 +1,6 @@
 const crypto = require('crypto');
 const { fusionner, egal, completerIdentifiants } = require('./_fusion');
+const { notifier } = require('./_notification');
 
 /**
  * Fonction serverless Vercel : écrit un fichier de contenu dans le dépôt
@@ -17,6 +18,10 @@ const { fusionner, egal, completerIdentifiants } = require('./_fusion');
  *
  * Facultatif :
  *   GITHUB_BRANCH   la branche à écrire (« main » par défaut).
+ *   DISCORD_WEBHOOK_URL  l'adresse d'un webhook Discord : chaque publication y
+ *                   est annoncée (voir api/_notification.js).
+ *   SITE_URL        l'adresse publique du site, pour les liens de ces
+ *                   annonces. Par défaut, celle par laquelle on a publié.
  */
 
 const FICHIERS_AUTORISES = ['iceberg.json', 'evenements.json'];
@@ -24,6 +29,17 @@ const TAILLE_MAX = 2 * 1024 * 1024;
 // Si quelqu'un publie pile entre notre lecture et notre écriture, GitHub
 // refuse l'écriture : on relit, on refusionne et on réessaie.
 const ESSAIS_MAX = 3;
+
+/** L'adresse du site, pour les liens des notifications. */
+function adresseDuSite(req) {
+  const imposee = (process.env.SITE_URL || '').trim().replace(/\/+$/, '');
+  if (/^https?:\/\/[^\s/]+$/i.test(imposee)) return imposee;
+  const entetes = req.headers || {};
+  const hote = String(entetes['x-forwarded-host'] || entetes.host || '').split(',')[0].trim();
+  if (!/^[a-z0-9.-]+(:\d+)?$/i.test(hote)) return null;
+  const protocole = String(entetes['x-forwarded-proto'] || 'https').split(',')[0].trim();
+  return `${protocole === 'http' ? 'http' : 'https'}://${hote}`;
+}
 
 function memeSecret(a, b) {
   const ha = crypto.createHash('sha256').update(String(a)).digest();
@@ -132,7 +148,7 @@ module.exports = async function handler(req, res) {
     });
   }
 
-  const { motDePasse, fichier, contenu, base, message } = req.body || {};
+  const { motDePasse, fichier, contenu, base, message, auteur } = req.body || {};
 
   if (typeof motDePasse !== 'string' || !motDePasse || !memeSecret(motDePasse, ADMIN_PASSWORD)) {
     return res.status(401).json({ erreur: 'Mot de passe refusé par le serveur.' });
@@ -213,10 +229,22 @@ module.exports = async function handler(req, res) {
         return res.status(502).json({ erreur: `GitHub a refusé l'écriture : ${detail}` });
       }
 
+      // Publication faite : on prévient le groupe (si c'est configuré).
+      const notification = enLigneLisible
+        ? await notifier({
+            webhook: process.env.DISCORD_WEBHOOK_URL,
+            avant: actuel.donnees,
+            apres: final,
+            auteur: typeof auteur === 'string' ? auteur.replace(/\s+/g, ' ').trim().slice(0, 40) : '',
+            site: adresseDuSite(req)
+          })
+        : 'inactive';
+
       return res.status(200).json({
         ok: true,
         identique: false,
         fusion,
+        notification,
         contenu: final,
         commit: {
           sha: ecriture.corps?.commit?.sha?.slice(0, 7) || null,

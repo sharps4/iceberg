@@ -23,8 +23,13 @@ import donnees from './iceberg.json';
  *   items    les entrées
  *
  * Une entrée :
+ *   id       identifiant (« entree-1a2b3c4d ») : invisible, il sert aux liens
+ *            directs (#entree-…), aux nouveautés et à la fusion des
+ *            publications. Le panel le crée tout seul.
  *   title, explanation, puis au choix `media` (images et sons), `links`, et
  *   `event` pour renvoyer vers un iceberg d'événement.
+ *   addedBy  qui l'a ajoutée (« Léo ») — facultatif
+ *   addedAt  quand (« 2026-03-12 ») — facultatif
  *
  * Les images et les sons se référencent par un chemin (`medias/photo.jpg`, un
  * fichier posé dans `public/medias/`) ou par une URL complète.

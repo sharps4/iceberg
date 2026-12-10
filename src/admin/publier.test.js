@@ -241,6 +241,41 @@ describe('la fonction serverless', () => {
       expect(github.ecritures[0].surface.tagline).toBe('Phrase de Bob');
     });
 
+    test('prévient Discord avec le prénom et un lien vers chaque ajout', async () => {
+      process.env.DISCORD_WEBHOOK_URL = 'https://discord.com/api/webhooks/1/jeton';
+      const github = fauxGitHub(PUBLIE_PAR_BOB);
+      const res = fausseReponse();
+
+      await handler(
+        {
+          method: 'POST',
+          headers: { host: 'iceberg.exemple', 'x-forwarded-proto': 'https' },
+          body: { ...CORPS, contenu: BROUILLON, base: BASE, auteur: 'Alice' }
+        },
+        res
+      );
+
+      expect(res.corps.notification).toBe('envoyee');
+      const { content } = github.notifications[0];
+      expect(content).toMatch(/^🧊 \*\*Alice\*\* a publié/);
+      // Seuls les changements d'Alice sont annoncés, pas ceux de Bob déjà publiés.
+      expect(content).toContain('➕ [Ajout d’Alice](<https://iceberg.exemple/#a1>) · Logo');
+      expect(content).toContain('✏️ Modifiée : [Deux par Alice](<https://iceberg.exemple/#e2>)');
+      expect(content).not.toContain('Bob');
+    });
+
+    test('une notification ratée n’empêche pas la publication', async () => {
+      process.env.DISCORD_WEBHOOK_URL = 'https://discord.com/api/webhooks/1/jeton';
+      const github = fauxGitHub(BASE, { discordEnPanne: true });
+      const res = fausseReponse();
+
+      await handler({ method: 'POST', body: { ...CORPS, contenu: BROUILLON, base: BASE } }, res);
+
+      expect(res.statut).toBe(200);
+      expect(res.corps.notification).toBe('echec');
+      expect(github.ecritures).toHaveLength(1);
+    });
+
     test('refuse une version de départ qui n’a pas la bonne forme', async () => {
       const res = fausseReponse();
       await handler({ method: 'POST', body: { ...CORPS, contenu: BROUILLON, base: [] } }, res);
@@ -260,13 +295,21 @@ function base64(valeur) {
  * d'écritures refusées (409) avant d'accepter ; `apresConflit` : ce que
  * quelqu'un d'autre a publié pendant ce temps.
  */
-function fauxGitHub(depart, { conflits = 0, apresConflit = null, sansContenu = false } = {}) {
-  const etat = { contenu: depart, version: 1, ecritures: [], conflits };
+function fauxGitHub(
+  depart,
+  { conflits = 0, apresConflit = null, sansContenu = false, discordEnPanne = false } = {}
+) {
+  const etat = { contenu: depart, version: 1, ecritures: [], conflits, notifications: [] };
   const repondre = (status, corps) =>
     Promise.resolve({ status, text: () => Promise.resolve(JSON.stringify(corps)) });
 
   jest.spyOn(global, 'fetch').mockImplementation((url, options) => {
     const sha = `sha-${etat.version}`;
+    if (url.startsWith('https://discord.com/')) {
+      if (discordEnPanne) return Promise.reject(new Error('Discord en panne'));
+      etat.notifications.push(JSON.parse(options.body));
+      return repondre(204, {});
+    }
     if (url.includes('/git/blobs/')) return repondre(200, { content: base64(etat.contenu) });
     if (options?.method !== 'PUT') {
       return repondre(200, { sha, content: sansContenu ? '' : base64(etat.contenu) });

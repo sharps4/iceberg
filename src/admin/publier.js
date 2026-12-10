@@ -5,13 +5,13 @@
  * Renvoie toujours `{ ok, message, lien, contenu }` — jamais d'exception à
  * attraper côté formulaire. `contenu` : la version désormais en ligne.
  */
-export default async function publier({ motDePasse, fichier, contenu, base, message }) {
+export default async function publier({ motDePasse, fichier, contenu, base, auteur, message }) {
   let reponse;
   try {
     reponse = await fetch('/api/publier', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ motDePasse, fichier, contenu, base, message })
+      body: JSON.stringify({ motDePasse, fichier, contenu, base, auteur, message })
     });
   } catch {
     return { ok: false, message: 'Serveur injoignable. Vérifie ta connexion.' };
@@ -53,9 +53,16 @@ export default async function publier({ motDePasse, fichier, contenu, base, mess
     ? ' Des modifications publiées entre-temps par quelqu’un d’autre ont été gardées : tu les vois maintenant dans le panel.'
     : '';
 
+  const annonce =
+    corps.notification === 'envoyee'
+      ? ' Le groupe est prévenu sur Discord.'
+      : corps.notification === 'echec'
+        ? " (La notification Discord n'a pas pu partir.)"
+        : '';
+
   return {
     ok: true,
-    message: `Publié${corps.commit?.sha ? ` (${corps.commit.sha})` : ''}.${autres} Vercel redéploie : le site sera à jour d'ici une minute.`,
+    message: `Publié${corps.commit?.sha ? ` (${corps.commit.sha})` : ''}.${autres} Vercel redéploie : le site sera à jour d'ici une minute.${annonce}`,
     lien: corps.commit?.url || null,
     contenu: contenuEnLigne
   };

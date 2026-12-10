@@ -1,7 +1,8 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import './App.css';
 import { useIceberg } from './data/icebergStore';
 import { useEvenements, findEvenement } from './data/evenementsStore';
+import { trouverEntree, idDepuisAncre, entreeAuHasard } from './data/entrees';
 import Hero from './components/Hero';
 import DepthGauge from './components/DepthGauge';
 import LayerSection from './components/LayerSection';
@@ -10,18 +11,24 @@ import EventView from './components/EventView';
 import DiveOverlay from './components/DiveOverlay';
 import Modal from './components/Modal';
 import Bubbles from './components/Bubbles';
+import Nouveautes from './components/Nouveautes';
 import useDescent from './hooks/useDescent';
 import useReveal from './hooks/useReveal';
 import useDive from './hooks/useDive';
+import useNouveautes from './hooks/useNouveautes';
 import useAdminRoute from './hooks/useAdminRoute';
 import AdminPanel from './admin/AdminPanel';
 
 export default function App() {
   const [entry, setEntry] = useState(null);
   const admin = useAdminRoute();
-  const { surface, layers } = useIceberg();
+  const iceberg = useIceberg();
+  const { surface, layers } = iceberg;
   const evenements = useEvenements();
   const { view, phase, target, stageClass, dive, back } = useDive();
+  const nouveautes = useNouveautes(iceberg, evenements);
+  // Les entrées ouvertes pendant cette visite.
+  const [vues, setVues] = useState(() => new Set());
 
   const evenement = view ? findEvenement(view) : null;
   const activeLayers = evenement ? evenement.layers : layers;
@@ -52,6 +59,74 @@ export default function App() {
       dive(id);
     },
     [dive]
+  );
+
+  // Ouvrir une entrée par son id, où qu'elle soit. Si elle vit dans un autre
+  // iceberg, on y plonge (ou on remonte) d'abord, puis on l'ouvre à l'arrivée.
+  const enAttente = useRef(null);
+
+  const ouvrirParId = useCallback(
+    (id) => {
+      const trouvee = trouverEntree(id, iceberg, evenements);
+      if (!trouvee) return;
+      if (trouvee.evenement === view) {
+        setEntry({ item: trouvee.item, layer: trouvee.layer });
+        return;
+      }
+      if (phase !== 'idle') return;
+      enAttente.current = id;
+      setEntry(null);
+      if (trouvee.evenement) dive(trouvee.evenement);
+      else back();
+    },
+    [iceberg, evenements, view, phase, dive, back]
+  );
+
+  useEffect(() => {
+    if (phase !== 'idle' || !enAttente.current) return;
+    const id = enAttente.current;
+    enAttente.current = null;
+    const trouvee = trouverEntree(id, iceberg, evenements);
+    if (trouvee && trouvee.evenement === view) {
+      setEntry({ item: trouvee.item, layer: trouvee.layer });
+    }
+  }, [phase, view, iceberg, evenements]);
+
+  // Une adresse en `#entree-…` ouvre la fiche, à l'arrivée comme en cours de route.
+  const ouvrirParIdRef = useRef(ouvrirParId);
+  useEffect(() => {
+    ouvrirParIdRef.current = ouvrirParId;
+  }, [ouvrirParId]);
+
+  useEffect(() => {
+    const suivreAncre = () => {
+      const id = idDepuisAncre(window.location.hash);
+      if (id) ouvrirParIdRef.current(id);
+    };
+    suivreAncre();
+    window.addEventListener('hashchange', suivreAncre);
+    return () => window.removeEventListener('hashchange', suivreAncre);
+  }, []);
+
+  // Et l'adresse suit la fiche ouverte : on peut la copier telle quelle.
+  useEffect(() => {
+    const id = entry?.item?.id || null;
+    if (id) setVues((deja) => (deja.has(id) ? deja : new Set(deja).add(id)));
+
+    const actuel = idDepuisAncre(window.location.hash);
+    if (actuel === id || enAttente.current) return;
+    const { pathname, search } = window.location;
+    window.history.replaceState(null, '', id ? `#${id}` : pathname + search);
+  }, [entry]);
+
+  const auHasard = useCallback(() => {
+    const tiree = entreeAuHasard(iceberg, evenements, entry?.item?.id);
+    if (tiree) ouvrirParId(tiree.item.id);
+  }, [iceberg, evenements, entry, ouvrirParId]);
+
+  const nouveautesAVoir = useMemo(
+    () => nouveautes.ordre.filter((id) => !vues.has(id)),
+    [nouveautes, vues]
   );
 
   const goDown = useCallback(() => {
@@ -101,7 +176,12 @@ export default function App() {
 
       <main className={`app__main stage ${stageClass}`} key={view || 'principal'}>
         {evenement ? (
-          <EventView evenement={evenement} onSelect={openEntry} onBack={back} />
+          <EventView
+            evenement={evenement}
+            onSelect={openEntry}
+            onBack={back}
+            nouvelles={nouveautes.entrees}
+          />
         ) : (
           <>
             <Hero
@@ -110,13 +190,24 @@ export default function App() {
               itemCount={itemCount}
               maxDepth={maxDepth}
               onDive={goDown}
+              onHasard={auHasard}
             />
 
             {layers.map((layer) => (
-              <LayerSection key={layer.id} layer={layer} onSelect={openEntry} />
+              <LayerSection
+                key={layer.id}
+                layer={layer}
+                onSelect={openEntry}
+                nouvelles={nouveautes.entrees}
+              />
             ))}
 
-            <EventGrid evenements={evenements} onDive={dive} />
+            <EventGrid
+              evenements={evenements}
+              onDive={dive}
+              nouveaux={nouveautes.evenements}
+              nouvellesParEvenement={nouveautes.parEvenement}
+            />
 
             <footer className="bedrock">
               <div className="bedrock__inner" data-reveal>
@@ -139,7 +230,13 @@ export default function App() {
 
       <DiveOverlay phase={phase} event={target} />
 
-      <Modal entry={entry} onClose={closeEntry} onDive={diveTo} />
+      <Nouveautes
+        total={nouveautes.ordre.length}
+        restantes={nouveautesAVoir.length}
+        onVoir={() => nouveautesAVoir.length && ouvrirParId(nouveautesAVoir[0])}
+      />
+
+      <Modal entry={entry} onClose={closeEntry} onDive={diveTo} onHasard={auHasard} />
     </div>
   );
 }

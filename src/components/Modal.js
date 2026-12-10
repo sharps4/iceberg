@@ -3,13 +3,35 @@ import RichText from './RichText';
 import AudioPlayer from './AudioPlayer';
 import Lightbox from './Lightbox';
 import MiniBerg from './MiniBerg';
+import De from './De';
 import { assetUrl } from '../utils/media';
 import { findEvenement } from '../data/evenementsStore';
+import { lienVersEntree } from '../data/entrees';
 
-export default function Modal({ entry, onClose, onDive }) {
+/** « 2026-03-12 » → « 12 mars 2026 ». */
+export function dateLisible(iso) {
+  const trouve = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
+  if (!trouve) return null;
+  const date = new Date(Number(trouve[1]), Number(trouve[2]) - 1, Number(trouve[3]));
+  if (Number.isNaN(date.getTime())) return null;
+  return date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+
+/** Sur téléphone, on ouvre le menu de partage ; ailleurs, on copie le lien. */
+function partageNatif() {
+  return (
+    typeof navigator !== 'undefined' &&
+    typeof navigator.share === 'function' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(pointer: coarse)').matches
+  );
+}
+
+export default function Modal({ entry, onClose, onDive, onHasard }) {
   const closeRef = useRef(null);
   const previouslyFocused = useRef(null);
   const [zoomed, setZoomed] = useState(null);
+  const [copie, setCopie] = useState(false);
 
   useEffect(() => {
     if (!entry) return undefined;
@@ -34,13 +56,36 @@ export default function Modal({ entry, onClose, onDive }) {
   }, [entry, onClose]);
 
   // Une nouvelle entrée referme la visionneuse restée ouverte.
-  useEffect(() => setZoomed(null), [entry]);
+  useEffect(() => {
+    setZoomed(null);
+    setCopie(false);
+  }, [entry]);
 
   const closeZoom = useCallback(() => setZoomed(null), []);
 
   if (!entry) return null;
 
   const { item, layer } = entry;
+  const ajoutLe = dateLisible(item.addedAt);
+  const natif = partageNatif();
+
+  const partager = async () => {
+    const url = lienVersEntree(item.id);
+    if (natif) {
+      try {
+        await navigator.share({ title: item.title, url });
+        return;
+      } catch (erreur) {
+        if (erreur?.name === 'AbortError') return; // partage annulé
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopie(true);
+    } catch {
+      window.prompt('Copie ce lien :', url);
+    }
+  };
   const media = Array.isArray(item.media) ? item.media : [];
   const images = media.filter((m) => m.type === 'image');
   const sounds = media.filter((m) => m.type === 'audio');
@@ -77,6 +122,19 @@ export default function Modal({ entry, onClose, onDive }) {
         <h3 className="modal__title" id="modal-titre">
           {item.title}
         </h3>
+
+        {(item.addedBy || ajoutLe) && (
+          <p className="modal__auteur">
+            Ajouté
+            {item.addedBy && (
+              <>
+                {' par '}
+                <strong>{item.addedBy}</strong>
+              </>
+            )}
+            {ajoutLe && ` le ${ajoutLe}`}
+          </p>
+        )}
 
         <RichText text={item.explanation} className="modal__text" />
 
@@ -155,6 +213,32 @@ export default function Modal({ entry, onClose, onDive }) {
               </li>
             ))}
           </ul>
+        )}
+
+        {(item.id || onHasard) && (
+          <div className="modal__actions">
+            {item.id && (
+              <button type="button" className="modal__action" onClick={partager}>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  {copie ? (
+                    <path d="M5 12.5l4.5 4.5L19 7.5" />
+                  ) : (
+                    <>
+                      <path d="M10 13a4.4 4.4 0 0 0 6.6.4l2.6-2.6a4.4 4.4 0 0 0-6.2-6.2L11.5 6" />
+                      <path d="M14 11a4.4 4.4 0 0 0-6.6-.4l-2.6 2.6a4.4 4.4 0 0 0 6.2 6.2L12.5 18" />
+                    </>
+                  )}
+                </svg>
+                {copie ? 'Lien copié !' : natif ? 'Partager' : 'Copier le lien'}
+              </button>
+            )}
+            {onHasard && (
+              <button type="button" className="modal__action" onClick={onHasard}>
+                <De />
+                Une autre au hasard
+              </button>
+            )}
+          </div>
         )}
 
         <div className="modal__footer">
