@@ -139,3 +139,12 @@ test('une image ou un son laissés vides dans le panel ne s’affichent pas', ()
   expect(document.querySelector('.preuves, .sounds')).toBeNull();
   expect(entryFlags(item)).toMatchObject({ hasImage: false, hasAudio: false });
 });
+
+test('garde les retours à la ligne du texte, sans ceux du début et de la fin', () => {
+  const item = { title: 'Codeurs en Seine', explanation: '\n"Fortement recommandé"\nBillet de train pas pris en charge\n\n' };
+  render(<Modal entry={{ layer, item }} onClose={() => {}} />);
+
+  const texte = document.querySelector('.modal__text');
+  expect(texte.textContent).toBe('"Fortement recommandé"\nBillet de train pas pris en charge');
+});
+

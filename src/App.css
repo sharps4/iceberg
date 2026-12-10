@@ -1193,6 +1193,8 @@
   color: var(--ink-soft);
   font-size: 1rem;
   line-height: 1.65;
+  /* Les retours à la ligne tapés dans le panel restent des retours à la ligne. */
+  white-space: pre-line;
 }
 
 .modal__footer {

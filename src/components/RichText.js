@@ -7,8 +7,11 @@ import { LINK_PATTERN } from '../utils/media';
  *   "va voir [la vidéo](https://youtu.be/xxx)"
  *   "va voir https://youtu.be/xxx"
  * Seuls http(s) sont reconnus : pas de `javascript:` possible.
+ * Les retours à la ligne sont gardés (voir `white-space` dans App.css) ;
+ * ceux du début et de la fin, souvent tapés par erreur, sont retirés.
  */
-export default function RichText({ text, className }) {
+export default function RichText({ text: brut, className }) {
+  const text = typeof brut === 'string' ? brut.trim() : '';
   if (!text) return null;
 
   const nodes = [];
